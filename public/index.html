@@ -367,14 +367,43 @@ header h1{font-family:"Josefin Sans","Century Gothic",sans-serif;padding-top:.08
 @media (max-width:420px){.pipe small{font-size:10.5px}}
 @media (max-width:600px){.marquee{padding-block:9px}.sticker{font-size:12px}}
 @media (prefers-reduced-motion:reduce){.marquee .track,.marquee i,.sticker{animation:none!important}}
+
+/* ---- sidebar on every screen size: slide-in drawer on phones, fixed rail on desktop ---- */
+.topbar,#scrim{display:none}
+nav button.shut{display:none}
+@media (max-width:899px){
+ body{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+ .topbar{position:sticky;top:0;z-index:15;display:flex;align-items:center;gap:14px;padding:calc(8px + env(safe-area-inset-top,0px)) 16px 8px;background:var(--ground);border-bottom:3px solid var(--butter)}
+ #menu{flex:none;display:grid;align-content:center;gap:5px;width:48px;height:44px;padding:0 12px;border:0;background:var(--red);cursor:pointer}
+ #menu i{display:block;height:3px;background:var(--ground)}
+ #menu{position:relative}
+ #menu[data-n]::after{content:attr(data-n);position:absolute;top:-7px;right:-9px;min-width:22px;padding:4px 6px 2px;border:2px solid var(--ground);border-radius:99px;background:var(--butter);color:var(--ground);font:700 12px/1 "Albert Sans",sans-serif;text-align:center}
+ #tabname{font:700 20px/1 "Josefin Sans",sans-serif;letter-spacing:-.02em;padding-top:.15em;color:var(--butter);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .tb-mark{margin-left:auto;font:700 15px/1 "Josefin Sans",sans-serif;letter-spacing:-.02em;color:var(--muted);padding-top:.15em;white-space:nowrap}
+ header{padding-top:24px}
+ body nav{top:0;bottom:0;left:0;right:auto;width:min(84vw,330px);height:100%;flex-direction:column;justify-content:flex-start;padding:calc(92px + env(safe-area-inset-top,0px)) 0 24px;border-top:0;border-right:3px solid var(--butter);background:var(--ground);transform:translateX(-105%);transition:transform .32s cubic-bezier(.2,.8,.2,1),visibility 0s .32s;visibility:hidden;z-index:30;overflow-y:auto}
+ body nav.open{transform:none;visibility:visible;transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+ body nav::before{content:"EC Cine";position:absolute;top:calc(26px + env(safe-area-inset-top,0px));left:24px;font:700 34px/1 "Josefin Sans",sans-serif;letter-spacing:-.05em;color:var(--butter)}
+ body nav button{flex:none;text-align:left;padding:17px 24px 13px;font:600 26px/1 "Josefin Sans",sans-serif;letter-spacing:-.02em;text-transform:none;color:var(--butter);border-top:1px solid var(--line);border-radius:0}
+ body nav button:last-child{border-bottom:1px solid var(--line)}
+ body nav button.on{color:var(--red);background:var(--accentbg);box-shadow:inset 6px 0 0 var(--red)}
+ body nav button.shut{display:grid;place-items:center;position:absolute;top:calc(18px + env(safe-area-inset-top,0px));right:14px;width:44px;height:44px;padding:0;border:2px solid var(--butter);font:700 18px/1 "Albert Sans",sans-serif;color:var(--butter);background:none;box-shadow:none}
+ #scrim{display:block;position:fixed;inset:0;z-index:29;background:#0b0c07cc;opacity:0;pointer-events:none;transition:opacity .25s}
+ #scrim.on{opacity:1;pointer-events:auto}
+ .fab{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+ #toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+}
 </style>
 </head>
 <body>
+<div class="topbar"><button id="menu" type="button" onclick="navOpen(1)" aria-label="Open menu" aria-expanded="false" aria-controls="sidenav"><i></i><i></i><i></i></button><b id="tabname">Overview</b><span class="tb-mark">EC Cine</span></div>
 <header><span class="sticker hero-sticker" aria-hidden="true">&#9679; Books open</span><h1>EC Cine</h1><p id="sub">Project and finance tracker for the studio. Quotes, shoot days, budgets and giving in one place.</p></header>
 <div class="marquee" aria-hidden="true"><div class="track"><span><b>Quotes</b><i>&#10022;</i><b>Bookings</b><i>&#10022;</i><b>Shoot days</b><i>&#10022;</i><b>Capital</b><i>&#10022;</i><b>Giving</b><i>&#10022;</i><b>Quotes</b><i>&#10022;</i><b>Bookings</b><i>&#10022;</i><b>Shoot days</b><i>&#10022;</i><b>Capital</b><i>&#10022;</i><b>Giving</b><i>&#10022;</i></span><span><b>Quotes</b><i>&#10022;</i><b>Bookings</b><i>&#10022;</i><b>Shoot days</b><i>&#10022;</i><b>Capital</b><i>&#10022;</i><b>Giving</b><i>&#10022;</i><b>Quotes</b><i>&#10022;</i><b>Bookings</b><i>&#10022;</i><b>Shoot days</b><i>&#10022;</i><b>Capital</b><i>&#10022;</i><b>Giving</b><i>&#10022;</i></span></div></div>
 <main id="main"></main>
 <button class="fab" id="fab" onclick="add()">+ New</button>
-<nav>
+<div id="scrim" onclick="navOpen(0)"></div>
+<nav id="sidenav" aria-label="Sections">
+<button class="shut" type="button" onclick="navOpen(0)" aria-label="Close menu">&#10005;</button>
 <button data-t="home" onclick="go('home')">Overview</button>
 <button data-t="work" onclick="go('work')">Work</button>
 <button data-t="free" onclick="go('free')">Freelance</button>
@@ -416,15 +445,18 @@ function totals(){
 }
 
 var ANIM=true;
-function go(t){if(t!==tab){ANIM=true;window.scrollTo(0,0)}tab=t;render()}
+function go(t){navOpen(0);if(t!==tab){ANIM=true;window.scrollTo(0,0)}tab=t;render()}
+function navOpen(o){var n=document.getElementById('sidenav'),sc=document.getElementById('scrim'),m=document.getElementById('menu');if(!n)return;o=!!o;if(n.classList.contains('open')===o)return;n.classList.toggle('open',o);if(sc)sc.classList.toggle('on',o);if(m)m.setAttribute('aria-expanded',o?'true':'false');if(window.innerWidth<900)document.body.style.overflow=o?'hidden':'';if(o){var a=n.querySelector('button.on');if(a)a.focus()}else if(m&&window.innerWidth<900&&n.contains(document.activeElement))m.focus()}
 function render(){
  document.querySelectorAll('nav button').forEach(function(b){b.classList.toggle('on',b.dataset.t===tab)});
  var bn=attn().filter(function(x){return (x.k==='q'&&x.due)||x.k==='r'||new Date().getHours()>=21}).length;
  document.querySelector('nav button[data-t="work"]').textContent=bn?'Work ('+bn+')':'Work';
  var pc=S.projects.filter(isPd).length;
  document.querySelector('nav button[data-t="pend"]').textContent=pc?'Pending Dates ('+pc+')':'Pending Dates';
+ var mb=document.getElementById('menu');if(mb){if(bn+pc)mb.setAttribute('data-n',bn+pc);else mb.removeAttribute('data-n')}
  $('#fab').style.display=(tab==='home'||tab==='give'||tab==='pend'||(tab==='work'&&W==='tasks'))?'none':'block';
  $('#fab').textContent=(tab==='work'&&W==='proj')?'+ New project':tab==='free'?'+ New freelance':'+ New expense';
+ var tn=document.querySelector('nav button[data-t="'+tab+'"]'),tl=$('#tabname');if(tn&&tl)tl.textContent=tn.textContent;
  var mn=$('#main');mn.classList.toggle('anim',ANIM);
  mn.innerHTML=tab==='home'?home():tab==='give'?giveTab():tab==='pend'?pendTab():tab==='free'?frSum()+projList(true):workTab();
  if(ANIM){countUp();ANIM=false}
@@ -1018,7 +1050,7 @@ function fltCtl(L){
  return '<div class="tools2"><input class="search" type="search" placeholder="Search client, project, place" value="'+esc(Q)+'" oninput="filterQ(this.value)" aria-label="Search projects"><div class="fchips">'+opts.map(function(x){return '<button class="'+(FS===x[0]?'on':'')+'" onclick="FS=\''+x[0]+'\';render()">'+esc(x[1])+'</button>'}).join('')+'</div></div>';
 }
 function filterQ(v){Q=v;var q=v.trim().toLowerCase();document.querySelectorAll('#main .card[data-q]').forEach(function(c){c.style.display=!q||c.dataset.q.indexOf(q)>=0?'':'none'})}
-document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('#sheet').classList.contains('open'))closeSheet();else if(e.key==='/'&&!$('#sheet').classList.contains('open')&&document.activeElement.tagName!=='INPUT'){var s=$('.search');if(s){e.preventDefault();s.focus()}}});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('#sidenav').classList.contains('open'))navOpen(0);else if(e.key==='Escape'&&$('#sheet').classList.contains('open'))closeSheet();else if(e.key==='/'&&!$('#sheet').classList.contains('open')&&document.activeElement.tagName!=='INPUT'){var s=$('.search');if(s){e.preventDefault();s.focus()}}});
 M=ymd(new Date()).slice(0,7);
 render();
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
