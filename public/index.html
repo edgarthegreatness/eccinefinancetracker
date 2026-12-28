@@ -387,6 +387,21 @@ header h1{font-family:"Josefin Sans","Century Gothic",sans-serif;padding-top:.08
 .steps{margin:16px 0 12px;padding-left:22px;font-size:15px;line-height:1.5}
 .steps li{margin-bottom:6px}
 /* ---- calendar ---- */
+/* ---- EC Cine vs freelance ---- */
+.tags{display:flex;align-items:center;gap:6px;flex:none}
+.tag{display:inline-block;vertical-align:middle;margin-right:6px;padding:3px 7px 2px;font:700 10px/1.2 "Albert Sans",sans-serif;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;border:1px solid var(--butter)}
+.tag.ec{background:var(--butter);color:var(--ground)}
+.tag.fr{background:transparent;color:var(--butter);border-style:dashed}
+.tags .tag{margin-right:0}
+.next .tag.ec{background:var(--ground);color:var(--butter);border-color:var(--ground)}
+.next .tag.fr{color:var(--ground);border-color:var(--ground)}
+.dots i.fr,.cal-key i.fr{border-radius:0}
+.cal-key i.k-shape{background:var(--muted)}
+.cd .ev.fr{border-left:4px dashed var(--ground);padding-left:4px}
+.cd .ev.fr.k-pend,.cd .ev.fr.k-tent{border-left-color:currentColor}
+.cal-f{margin:0 0 12px}
+.cal-card .cal-f{margin-bottom:10px}
+
 .cal-head{display:flex;align-items:center;gap:8px;margin:0 0 12px}
 .cal-head b{font:700 24px/1 "Josefin Sans",sans-serif;letter-spacing:-.02em;padding-top:.15em;flex:1;text-align:center}
 .cal-arrow,.cal-today{min-width:44px;height:44px;border:1px solid var(--butter);background:none;color:var(--butter);font:700 18px/1 "Albert Sans",sans-serif;cursor:pointer}
@@ -958,7 +973,7 @@ function projList(f){
  if(!ov&&f!=='pd'){tl=fltCtl(L);L=L.filter(fsMatch)}
  return tl+sortCtl()+(L.length?'':'<div class="empty">No projects with this status.</div>')+L.slice().sort(sorter()).map(function(p){
   var pr=((+p.quote||0)*(p.f?0.1:0.4))-cost(p),mg=(+p.quote||0)-cost(p),mp=+p.quote?Math.round(mg/(+p.quote)*100):0;
-  return '<div class="card" data-q="'+esc([p.client,p.company,p.title,p.desc,p.eloc,p.status,p.biz].join(' ').toLowerCase())+'" onclick="editProj(\''+p.id+'\')"><div class="top"><div><div class="t">'+cn(p)+'</div><div class="s">'+esc(p.title)+(p.f?' (freelance)':'')+'</div></div><span class="chip '+(availed(p)?'on':'')+'" data-s="'+esc(p.status)+'">'+p.status+'</span></div>'+(f==='pd'?pdMarks(p):'')+
+  return '<div class="card" data-q="'+esc([p.client,p.company,p.title,p.desc,p.eloc,p.status,p.biz].join(' ').toLowerCase())+'" onclick="editProj(\''+p.id+'\')"><div class="top"><div><div class="t">'+cn(p)+'</div><div class="s">'+esc(p.title)+(p.f?' (freelance)':'')+'</div></div><span class="tags">'+bizTag(p)+'<span class="chip '+(availed(p)?'on':'')+'" data-s="'+esc(p.status)+'">'+p.status+'</span></span></div>'+(f==='pd'?pdMarks(p):'')+
   dsc(p)+'<div class="meta">'+(p.edate?'<span>Shoot <b class="num">'+esc(p.edate)+(p.etime?' '+esc(p.etime):'')+'</b></span>':'')+(p.biz?'<span>'+esc(p.biz)+'</span>':'')+((p.days&&p.days.length)?'<span>'+(p.days.length+1)+' shoot days</span>':'')+(p.dep?'<span>Deposit <b class="num">'+fmt(p.dep)+'</b> '+(p.depst==='Received'?'received':'pending')+'</span>':'')+'<span>Quote <b class="num">'+fmt(p.quote)+'</b></span><span>Received <b class="num">'+fmt(p.received)+'</b></span><span>Cost <b class="num">'+fmt(cost(p))+'</b></span>'+'<span>Margin <b class="num '+(mg<0?'bad':'good')+'">'+fmt(mg)+' ('+mp+'%)</b></span>'+('<span>Capital left <b class="num '+(pr<0?'bad':'good')+'">'+fmt(pr)+'</b></span>')+''+('<span>Tithe <b class="num">'+fmt((+p.quote||0)*0.1)+'</b>'+(p.tithe?' ✓':'')+'</span><span>Offering <b class="num">'+fmt((+p.quote||0)*0.1)+'</b>'+(p.offering?' ✓':'')+'</span>')+'</div>'+(+p.quote?bar((+p.received||0)/(+p.quote))+'<span class="pct">'+Math.round(Math.min(1,(+p.received||0)/(+p.quote))*100)+'% collected</span>':'')+'</div>'}).join('');
 }
 function expList(){
@@ -1109,7 +1124,7 @@ function nextUp(){
  var L=upcoming().slice(0,3);if(!L.length)return '';
  return '<h3>Up next</h3>'+L.map(function(x){var n=-days(x.d),p=x.p;
   var w=n===0?'<b>Now</b><small>Today</small>':n===1?'<b>1</b><small>Tomorrow</small>':'<b class="num">'+n+'</b><small>days</small>';
-  return '<div class="next" onclick="editProj(\''+p.id+'\')"><div class="when">'+w+'</div><div class="what"><div class="t">'+esc(p.company||p.client||'Project')+(p.title?' · '+esc(p.title):'')+'</div><div class="s">'+esc(x.n)+' · '+esc(dlabel(x.d))+(x.t?' '+esc(x.t):'')+(x.l?' · '+esc(x.l):'')+'</div></div></div>'}).join('');
+  return '<div class="next" onclick="editProj(\''+p.id+'\')"><div class="when">'+w+'</div><div class="what"><div class="t">'+esc(p.company||p.client||'Project')+(p.title?' · '+esc(p.title):'')+'</div><div class="s">'+bizTag(p)+esc(x.n)+' · '+esc(dlabel(x.d))+(x.t?' '+esc(x.t):'')+(x.l?' · '+esc(x.l):'')+'</div></div></div>'}).join('');
 }
 function chart(){
  var now=new Date(),ms=[];for(var i=-3;i<=2;i++)ms.push(ymd(new Date(now.getFullYear(),now.getMonth()+i,1)).slice(0,7));
@@ -1133,9 +1148,12 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('#sidenav
 /* ---- calendar: shoot days from every project ---- */
 var CM=ymd(new Date()).slice(0,7),CD='';
 var WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+var CF='';
+function bizName(p){return p.f?'Freelance':(p.biz==='CineLikha Films'?'CineLikha':'EC Cine')}
+function bizTag(p){return '<span class="tag '+(p.f?'fr':'ec')+'">'+bizName(p)+'</span>'}
 function calEv(){
  var o=[];
- S.projects.forEach(function(p){if(p.status==='No Response'||p.status==='Rejected')return;
+ S.projects.forEach(function(p){if(p.status==='No Response'||p.status==='Rejected')return;if(CF==='ec'&&p.f||CF==='fr'&&!p.f)return;
   if(p.edate)o.push({p:p,i:-1,d:p.edate,t:p.etime,t2:p.etime2,l:p.eloc,n:'Main shoot',done:!!p.mdone});
   (p.days||[]).forEach(function(x,i){if(x.date)o.push({p:p,i:i,d:x.date,t:x.etime,t2:x.etime2,l:x.loc,n:x.desc||'Additional shoot',done:!!x.done})})});
  return o.sort(function(a,b){return (a.d+(a.t||'99')).localeCompare(b.d+(b.t||'99'))});
@@ -1155,8 +1173,8 @@ function calGrid(m,mini){
   var on=mini?"CD='"+k+"';CM='"+km+"';go('cal')":"CD=(CD==='"+k+"'?'':'"+k+"');CM='"+km+"';render()";
   var inner='<span class="dn">'+d.getDate()+'</span>';
   if(ev.length){
-   if(mini)inner+='<span class="dots">'+ev.slice(0,3).map(function(e){return '<i class="k-'+evKind(e)+'"></i>'}).join('')+'</span>';
-   else inner+='<span class="evs">'+ev.slice(0,2).map(function(e){return '<i class="ev k-'+evKind(e)+'">'+esc(evName(e))+'</i>'}).join('')+(ev.length>2?'<i class="ev more">+'+(ev.length-2)+' more</i>':'')+'</span><span class="dots">'+ev.slice(0,3).map(function(e){return '<i class="k-'+evKind(e)+'"></i>'}).join('')+'</span>';
+   if(mini)inner+='<span class="dots">'+ev.slice(0,3).map(function(e){return '<i class="k-'+evKind(e)+(e.p.f?' fr':'')+'"></i>'}).join('')+'</span>';
+   else inner+='<span class="evs">'+ev.slice(0,2).map(function(e){return '<i class="ev k-'+evKind(e)+(e.p.f?' fr':'')+'">'+esc(evName(e))+'</i>'}).join('')+(ev.length>2?'<i class="ev more">+'+(ev.length-2)+' more</i>':'')+'</span><span class="dots">'+ev.slice(0,3).map(function(e){return '<i class="k-'+evKind(e)+(e.p.f?' fr':'')+'"></i>'}).join('')+'</span>';
   }
   h+='<button type="button" class="'+cls+'" onclick="'+on+'" aria-label="'+esc(lab)+'"'+(k===CD?' aria-pressed="true"':'')+'>'+inner+'</button>';
  }
@@ -1166,15 +1184,16 @@ function calHead(mini){
  var cm=ymd(new Date()).slice(0,7);
  return '<div class="cal-head"><button type="button" class="cal-arrow" onclick="CM=shiftM(CM,-1);CD=\'\';render()" aria-label="Previous month">&#8592;</button><b>'+esc(mlabel(CM))+'</b><button type="button" class="cal-arrow" onclick="CM=shiftM(CM,1);CD=\'\';render()" aria-label="Next month">&#8594;</button>'+(CM!==cm||(!mini&&CD&&CD!==today())?'<button type="button" class="cal-today" onclick="CM=\''+cm+'\';CD='+(mini?"''":"today()")+';render()">Today</button>':'')+'</div>';
 }
-function calLegend(){return '<div class="cal-key">'+['book','pend','tent','done'].map(function(k){return '<span><i class="k-'+k+'"></i>'+KL[k]+'</span>'}).join('')+'</div>'}
+function calLegend(){return '<div class="cal-key">'+['book','pend','tent','done'].map(function(k){return '<span><i class="k-'+k+'"></i>'+KL[k]+'</span>'}).join('')+'</div><div class="cal-key"><span><i class="k-shape"></i>EC Cine</span><span><i class="k-shape fr"></i>Freelance</span></div>'}
+function calFilter(){return '<div class="fchips cal-f">'+[['','All'],['ec','EC Cine'],['fr','Freelance']].map(function(x){return '<button type="button" class="'+(CF===x[0]?'on':'')+'" onclick="CF=\''+x[0]+'\';render()">'+x[1]+'</button>'}).join('')+'</div>'}
 function evRow(e){
  var p=e.p,dd=e.d.split('-'),dt=new Date(+dd[0],+dd[1]-1,+dd[2]);
  var info=[e.n,(e.t?e.t+(e.t2?' to '+e.t2:''):'All day'),e.l].filter(Boolean).map(esc).join(' · ');
- return '<div class="agenda k-'+evKind(e)+'" onclick="editProj(\''+p.id+'\')"><div class="ag-d"><b class="num">'+dt.getDate()+'</b><small>'+WD[dt.getDay()]+'</small></div><div class="ag-w"><div class="t">'+esc(evName(e))+(p.title?' · '+esc(p.title):'')+'</div><div class="s">'+info+'</div></div><span class="chip" data-s="'+esc(e.done?'Shoot Complete':p.status)+'">'+esc(e.done?'Done':({'Retainer Fee Pending':'Deposit due','Shoot Complete':'Shot','Complete':'Done'})[p.status]||p.status)+'</span></div>';
+ return '<div class="agenda k-'+evKind(e)+'" onclick="editProj(\''+p.id+'\')"><div class="ag-d"><b class="num">'+dt.getDate()+'</b><small>'+WD[dt.getDay()]+'</small></div><div class="ag-w"><div class="t">'+esc(evName(e))+(p.title?' · '+esc(p.title):'')+'</div><div class="s">'+bizTag(e.p)+info+'</div></div><span class="chip" data-s="'+esc(e.done?'Shoot Complete':p.status)+'">'+esc(e.done?'Done':({'Retainer Fee Pending':'Deposit due','Shoot Complete':'Shot','Complete':'Done'})[p.status]||p.status)+'</span></div>';
 }
 function calTab(){
  var evs=calEv(),inM2=evs.filter(function(e){return e.d.slice(0,7)===CM}),list=CD?evs.filter(function(e){return e.d===CD}):inM2;
- var h='<h3>Calendar</h3>'+badBox()+calHead(false)+calGrid(CM,false)+calLegend();
+ var h='<h3>Calendar</h3>'+badBox()+calFilter()+calHead(false)+calGrid(CM,false)+calLegend();
  var ttl=CD?dlabel(CD):'Shoots in '+mlabel(CM)+' ('+inM2.length+')';
  h+='<div class="cal-list-h"><b>'+esc(ttl)+'</b>'+(CD?'<button type="button" class="cal-today" onclick="CD=\'\';render()">Whole month</button>':'')+'</div>';
  h+=list.length?list.map(evRow).join(''):'<div class="empty">'+(CD?'No shoots on this day.':'No shoots this month.')+'<br>Shoot dates come from each project\u2019s Shoot days section.</div>';
@@ -1184,7 +1203,7 @@ function calTab(){
 }
 function calHome(){
  var cm=ymd(new Date()).slice(0,7),n=calEv().filter(function(e){return e.d.slice(0,7)===CM}).length;
- return '<h3>Calendar</h3>'+badBox()+'<div class="cal-card">'+calHead(true)+calGrid(CM,true)+'<div class="cal-foot"><span>'+n+' shoot'+(n===1?'':'s')+' in '+esc(mlabel(CM).split(' ')[0])+'</span><button type="button" class="btn p" onclick="CD=\'\';go(\'cal\')">Open calendar</button></div></div>';
+ return '<h3>Calendar</h3>'+badBox()+'<div class="cal-card">'+calFilter()+calHead(true)+calGrid(CM,true)+'<div class="cal-foot"><span>'+n+' shoot'+(n===1?'':'s')+' in '+esc(mlabel(CM).split(' ')[0])+'</span><button type="button" class="btn p" onclick="CD=\'\';go(\'cal\')">Open calendar</button></div></div>';
 }
 
 /* ---- shoot dates set to the wrong year ---- */
