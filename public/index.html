@@ -369,6 +369,25 @@ header h1{font-family:"Josefin Sans","Century Gothic",sans-serif;padding-top:.08
 @media (prefers-reduced-motion:reduce){.marquee .track,.marquee i,.sticker{animation:none!important}}
 
 
+
+/* ---- double bookings ---- */
+.cd{position:relative}
+.cd .cx{position:absolute;top:3px;right:3px;min-width:18px;padding:2px 3px 0;font:700 10px/1.3 "Albert Sans",sans-serif;text-align:center;background:var(--butter);color:var(--ground)}
+.cd .cx.hard{background:var(--red);color:var(--ground);box-shadow:0 0 0 2px var(--ground)}
+.cd.clash.hard{outline:2px solid var(--red);outline-offset:-2px}
+.cd.clash.soft{outline:2px dashed var(--butter);outline-offset:-2px}
+@media(max-width:599px){.cd .cx{top:auto;bottom:3px}}
+.cal-key .cx{display:inline-block;margin-right:6px;padding:1px 4px 0;font-weight:700;font-size:11px;background:var(--butter);color:var(--ground)}.cal-key .cx.hard{background:var(--red)}
+.cal.mini .cd .cx{top:1px;right:1px;min-width:14px;font-size:9px;padding:1px 2px 0}
+.clashbox{border:3px solid var(--butter);padding:14px 14px 4px;margin:0 0 18px}
+.clashbox>b{display:block;font:700 20px/1.15 "Josefin Sans",sans-serif;letter-spacing:-.02em;padding-top:.1em}
+.clashbox>p{margin:6px 0 4px;font-size:14px;color:var(--muted)}
+.clashrow{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:12px 0;color:inherit;font:inherit;cursor:pointer}
+.clashrow .cx{flex:none;min-width:30px;padding:4px 4px 2px;text-align:center;font-weight:700;background:var(--butter);color:var(--ground)}
+.clashrow .cx.hard{background:var(--red)}
+.clashrow .t{display:block;font-weight:700}.clashrow .s{display:block;font-size:14px;color:var(--muted)}
+.clashnote{margin-top:5px;font-size:13px;font-weight:700;color:var(--red)}
+.dwarn.soft{background:var(--butter)}
 /* ---- date warnings and Google Calendar ---- */
 .dwarn:empty{display:none}
 .dwarn{margin:10px 0 4px;padding:12px 14px;background:var(--red);color:var(--ground);font-size:14px;line-height:1.4}
@@ -1171,13 +1190,14 @@ function evName(e){return e.p.company||e.p.client||'Project'}
 function calGrid(m,mini){
  var a=m.split('-'),y=+a[0],mo=+a[1]-1,first=new Date(y,mo,1),off=first.getDay(),nd=new Date(y,mo+1,0).getDate(),cells=Math.ceil((off+nd)/7)*7,td=today(),map={};
  calEv().forEach(function(e){(map[e.d]=map[e.d]||[]).push(e)});
+ var CL=clashMap();
  var h='<div class="cal'+(mini?' mini':'')+'" role="grid" aria-label="'+esc(mlabel(m))+'"><div class="cal-wd" role="row">'+WD.map(function(w){return '<span role="columnheader">'+(mini?w.charAt(0):w)+'</span>'}).join('')+'</div><div class="cal-days">';
  for(var i=0;i<cells;i++){
   var d=new Date(y,mo,1-off+i),k=ymd(d),ev=map[k]||[],km=k.slice(0,7),out=km!==m;
-  var cls='cd'+(out?' out':'')+(k===td?' td':'')+(k===CD?' sel':'')+(ev.length?' has':'');
-  var lab=d.toLocaleDateString('en-PH',{weekday:'long',month:'long',day:'numeric'})+(ev.length?', '+ev.length+' shoot'+(ev.length===1?'':'s'):'');
+  var cls='cd'+(out?' out':'')+(k===td?' td':'')+(k===CD?' sel':'')+(ev.length?' has':'')+(CL[k]?' clash '+clashSev(CL[k]):'');
+  var lab=d.toLocaleDateString('en-PH',{weekday:'long',month:'long',day:'numeric'})+(ev.length?', '+ev.length+' shoot'+(ev.length===1?'':'s'):'')+(CL[k]?', '+(clashSev(CL[k])==='hard'?'double booked':'more than one shoot'):'');
   var on=mini?"CD='"+k+"';CM='"+km+"';go('cal')":"CD=(CD==='"+k+"'?'':'"+k+"');CM='"+km+"';render()";
-  var inner='<span class="dn">'+d.getDate()+'</span>';
+  var inner='<span class="dn">'+d.getDate()+'</span>'+(CL[k]?'<span class="cx '+clashSev(CL[k])+'">'+CL[k].length+'×</span>':'');
   if(ev.length){
    if(mini)inner+='<span class="dots">'+ev.slice(0,3).map(function(e){return '<i class="k-'+evKind(e)+' '+bizKey(e.p)+'"></i>'}).join('')+'</span>';
    else inner+='<span class="evs">'+ev.slice(0,2).map(function(e){return '<i class="ev k-'+evKind(e)+' '+bizKey(e.p)+'">'+esc(evName(e))+'</i>'}).join('')+(ev.length>2?'<i class="ev more">+'+(ev.length-2)+' more</i>':'')+'</span><span class="dots">'+ev.slice(0,3).map(function(e){return '<i class="k-'+evKind(e)+' '+bizKey(e.p)+'"></i>'}).join('')+'</span>';
@@ -1190,28 +1210,58 @@ function calHead(mini){
  var cm=ymd(new Date()).slice(0,7);
  return '<div class="cal-head"><button type="button" class="cal-arrow" onclick="CM=shiftM(CM,-1);CD=\'\';render()" aria-label="Previous month">&#8592;</button><b>'+esc(mlabel(CM))+'</b><button type="button" class="cal-arrow" onclick="CM=shiftM(CM,1);CD=\'\';render()" aria-label="Next month">&#8594;</button>'+(CM!==cm||(!mini&&CD&&CD!==today())?'<button type="button" class="cal-today" onclick="CM=\''+cm+'\';CD='+(mini?"''":"today()")+';render()">Today</button>':'')+'</div>';
 }
-function calLegend(){return '<div class="cal-key">'+['book','pend','tent','done'].map(function(k){return '<span><i class="k-'+k+'"></i>'+KL[k]+'</span>'}).join('')+'</div><div class="cal-key"><span><i class="k-shape ec"></i>EC Cine</span><span><i class="k-shape cl"></i>CineLikha Films</span><span><i class="k-shape fr"></i>Freelance</span></div>'}
+function calLegend(){return '<div class="cal-key">'+['book','pend','tent','done'].map(function(k){return '<span><i class="k-'+k+'"></i>'+KL[k]+'</span>'}).join('')+'</div><div class="cal-key"><span><i class="k-shape ec"></i>EC Cine</span><span><i class="k-shape cl"></i>CineLikha Films</span><span><i class="k-shape fr"></i>Freelance</span></div><div class="cal-key"><span><b class="cx hard">2×</b>Double booked, times overlap</span><span><b class="cx">2×</b>Same day, different times</span></div>'}
 function calFilter(){return '<div class="fchips cal-f">'+[['','All'],['ec','EC Cine'],['cl','CineLikha'],['fr','Freelance']].map(function(x){return '<button type="button" class="'+(CF===x[0]?'on':'')+'" onclick="CF=\''+x[0]+'\';render()">'+x[1]+'</button>'}).join('')+'</div>'}
-function evRow(e){
- var p=e.p,dd=e.d.split('-'),dt=new Date(+dd[0],+dd[1]-1,+dd[2]);
+function evRow(e,C){
+ C=C||clashMap();var p=e.p,dd=e.d.split('-'),dt=new Date(+dd[0],+dd[1]-1,+dd[2]);
  var info=[e.n,(e.t?e.t+(e.t2?' to '+e.t2:''):'All day'),e.l].filter(Boolean).map(esc).join(' · ');
- return '<div class="agenda k-'+evKind(e)+'" onclick="editProj(\''+p.id+'\')"><div class="ag-d"><b class="num">'+dt.getDate()+'</b><small>'+WD[dt.getDay()]+'</small></div><div class="ag-w"><div class="t">'+esc(evName(e))+(p.title?' · '+esc(p.title):'')+'</div><div class="s">'+bizTag(e.p)+info+'</div></div><span class="chip" data-s="'+esc(e.done?'Shoot Complete':p.status)+'">'+esc(e.done?'Done':({'Retainer Fee Pending':'Deposit due','Shoot Complete':'Shot','Complete':'Done'})[p.status]||p.status)+'</span></div>';
+ return '<div class="agenda k-'+evKind(e)+'" onclick="editProj(\''+p.id+'\')"><div class="ag-d"><b class="num">'+dt.getDate()+'</b><small>'+WD[dt.getDay()]+'</small></div><div class="ag-w"><div class="t">'+esc(evName(e))+(p.title?' · '+esc(p.title):'')+'</div><div class="s">'+bizTag(e.p)+info+'</div>'+clashNote(e,C)+'</div><span class="chip" data-s="'+esc(e.done?'Shoot Complete':p.status)+'">'+esc(e.done?'Done':({'Retainer Fee Pending':'Deposit due','Shoot Complete':'Shot','Complete':'Done'})[p.status]||p.status)+'</span></div>';
 }
 function calTab(){
  var evs=calEv(),inM2=evs.filter(function(e){return e.d.slice(0,7)===CM}),list=CD?evs.filter(function(e){return e.d===CD}):inM2;
- var h='<h3>Calendar</h3>'+badBox()+calFilter()+calHead(false)+calGrid(CM,false)+calLegend();
+ var h='<h3>Calendar</h3>'+badBox()+clashBox()+calFilter()+calHead(false)+calGrid(CM,false)+calLegend();
  var ttl=CD?dlabel(CD):'Shoots in '+mlabel(CM)+' ('+inM2.length+')';
  h+='<div class="cal-list-h"><b>'+esc(ttl)+'</b>'+(CD?'<button type="button" class="cal-today" onclick="CD=\'\';render()">Whole month</button>':'')+'</div>';
- h+=list.length?list.map(evRow).join(''):'<div class="empty">'+(CD?'No shoots on this day.':'No shoots this month.')+'<br>Shoot dates come from each project\u2019s Shoot days section.</div>';
+ var CC=clashMap();h+=list.length?list.map(function(e){return evRow(e,CC)}).join(''):'<div class="empty">'+(CD?'No shoots on this day.':'No shoots this month.')+'<br>Shoot dates come from each project\u2019s Shoot days section.</div>';
  var nd=S.projects.filter(isPd).length;
  if(nd)h+='<button class="btn" onclick="go(\'pend\')">'+nd+' booked project'+(nd===1?'':'s')+' still need a shoot date</button>';
  return h+gcalBox();
 }
 function calHome(){
  var cm=ymd(new Date()).slice(0,7),n=calEv().filter(function(e){return e.d.slice(0,7)===CM}).length;
- return '<h3>Calendar</h3>'+badBox()+'<div class="cal-card">'+calFilter()+calHead(true)+calGrid(CM,true)+'<div class="cal-foot"><span>'+n+' shoot'+(n===1?'':'s')+' in '+esc(mlabel(CM).split(' ')[0])+'</span><button type="button" class="btn p" onclick="CD=\'\';go(\'cal\')">Open calendar</button></div></div>';
+ return '<h3>Calendar</h3>'+badBox()+clashBox()+'<div class="cal-card">'+calFilter()+calHead(true)+calGrid(CM,true)+'<div class="cal-foot"><span>'+n+' shoot'+(n===1?'':'s')+' in '+esc(mlabel(CM).split(' ')[0])+'</span><button type="button" class="btn p" onclick="CD=\'\';go(\'cal\')">Open calendar</button></div></div>';
 }
 
+
+/* ---- double bookings: 2 or more shoots on one date, across every business ---- */
+function liveEv(){var o=[];S.projects.forEach(function(p){if(p.status==='No Response'||p.status==='Rejected'||p.status==='Shoot Complete'||p.status==='Complete')return;
+ if(p.edate&&!p.mdone)o.push({p:p,i:-1,d:p.edate,t:p.etime,t2:p.etime2,n:'Main shoot'});
+ (p.days||[]).forEach(function(x,i){if(x.date&&!x.done)o.push({p:p,i:i,d:x.date,t:x.etime,t2:x.etime2,n:x.desc||'Additional shoot'})})});return o}
+function clashMap(){var m={},o={};liveEv().forEach(function(e){(m[e.d]=m[e.d]||[]).push(e)});
+ Object.keys(m).forEach(function(d){var ids={};m[d].forEach(function(e){ids[e.p.id]=1});if(Object.keys(ids).length>1)o[d]=m[d]});return o}
+function hm2(t){return t?(+t.slice(0,2))*60+(+t.slice(3,5)):null}
+function overlap(a,b){var a1=hm2(a.t),b1=hm2(b.t);if(a1==null||b1==null)return true;var a2=hm2(a.t2)||a1+120,b2=hm2(b.t2)||b1+120;return a1<b2&&b1<a2}
+function clashSev(L){var hard=0;for(var i=0;i<L.length;i++)for(var j=i+1;j<L.length;j++)if(L[i].p.id!==L[j].p.id&&overlap(L[i],L[j]))hard=1;return hard?'hard':'soft'}
+function tLab(e){return e.t?e.t+(e.t2?' to '+e.t2:''):'all day'}
+function clashBox(){
+ var C=clashMap(),td=today(),ds=Object.keys(C).filter(function(d){return d>=td}).sort();if(!ds.length)return '';
+ return '<div class="clashbox"><b>'+ds.length+' date'+(ds.length===1?' has':'s have')+' more than one shoot</b><p>Check that you have enough crew and time for each.</p>'+ds.map(function(d){var L=C[d],sv=clashSev(L);
+  return '<button type="button" class="clashrow" onclick="CD=\''+d+'\';CM=\''+d.slice(0,7)+'\';go(\'cal\')"><span class="cx '+sv+'">'+L.length+'×</span><span><span class="t">'+esc(dlabel(d))+(sv==='hard'?' · times overlap':' · different times')+'</span><span class="s">'+L.map(function(e){return esc(evName(e))+' ('+esc(tLab(e))+')'}).join(', ')+'</span></span></button>'}).join('')+'</div>';
+}
+function clashNote(e,C){var L=C[e.d];if(!L||e.done)return '';var o=L.filter(function(x){return x.p.id!==e.p.id});if(!o.length)return '';
+ return '<div class="clashnote">'+(clashSev(L)==='hard'?'Double booked':'Same day')+' with '+o.map(function(x){return esc(evName(x))+' ('+esc(tLab(x))+')'}).join(', ')+'</div>'}
+function formClash(){
+ if(!D)return;var mine=[];
+ if(D.edate&&!D.mdone)mine.push({i:-1,d:D.edate,t:D.etime,t2:D.etime2});
+ (D.days||[]).forEach(function(x,i){if(x.date&&!x.done)mine.push({i:i,d:x.date,t:x.etime,t2:x.etime2})});
+ if(D.status==='No Response'||D.status==='Rejected'||D.status==='Shoot Complete'||D.status==='Complete')mine=[];
+ var others=liveEv().filter(function(e){return e.p.id!==D.id});
+ mine.forEach(function(m){var el=document.getElementById(m.i<0?'dwm':'dw'+m.i);if(!el||el.innerHTML)return;
+  var o=others.filter(function(e){return e.d===m.d});if(!o.length)return;
+  var hard=o.some(function(e){return overlap(m,e)});
+  el.innerHTML='<b>'+(hard?'Double booking:':'Heads up:')+'</b> '+o.length+' other shoot'+(o.length===1?' is':'s are')+' already on '+esc(dlabel(m.d))+': '+o.map(function(e){return esc(evName(e))+(e.p.title?' · '+esc(e.p.title):'')+' ('+esc(tLab(e))+')'}).join(', ')+'.';
+  el.className='dwarn '+(hard?'hard':'soft')});
+}
 /* ---- shoot dates set to the wrong year ---- */
 function bookedOn(p){return p.date||p.depdate||today()}
 function badDates(p){
@@ -1224,9 +1274,10 @@ function badDates(p){
 }
 function dateWarn(){
  if(!D)return;
- document.querySelectorAll('.dwarn').forEach(function(e){e.innerHTML=''});
+ document.querySelectorAll('.dwarn').forEach(function(e){e.innerHTML='';e.className='dwarn'});
  badDates(D).forEach(function(b){var e=document.getElementById(b.i<0?'dwm':'dw'+b.i);if(!e)return;
   e.innerHTML='<b>This date is before the project was booked ('+esc(dlabel(bookedOn(D)))+').</b> Did you mean '+esc(dlabel(b.fix))+'?<button type="button" class="btn p" onclick="fixD('+b.i+',\''+b.fix+'\')">Use '+esc(dlabel(b.fix))+'</button>'});
+ formClash();
 }
 function fixD(i,f){if(i<0)D.edate=f;else if(D.days&&D.days[i])D.days[i].date=f;armed='';projSheet();toast('Date changed to '+dlabel(f))}
 function allBad(){var o=[];S.projects.forEach(function(p){badDates(p).forEach(function(b){o.push({p:p,b:b})})});return o}

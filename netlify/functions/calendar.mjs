@@ -59,6 +59,15 @@ export function buildIcs(state, now = new Date()) {
     "BEGIN:VTIMEZONE", "TZID:Asia/Manila", "BEGIN:STANDARD", "DTSTART:19700101T000000",
     "TZOFFSETFROM:+0800", "TZOFFSETTO:+0800", "TZNAME:PST", "END:STANDARD", "END:VTIMEZONE",
   ];
+  // Dates with live shoots from more than one project
+  const busy = {};
+  for (const p of state.projects || []) {
+    if (!p || SKIP.includes(p.status) || p.status === "Shoot Complete" || p.status === "Complete") continue;
+    const ds = [];
+    if (p.edate && !p.mdone) ds.push(p.edate);
+    (p.days || []).forEach((x) => { if (x && x.date && !x.done) ds.push(x.date); });
+    for (const d of ds) (busy[d] = busy[d] || new Set()).add(p.id);
+  }
   for (const p of state.projects || []) {
     if (!p || SKIP.includes(p.status)) continue;
     const shoots = [];
@@ -71,7 +80,8 @@ export function buildIcs(state, now = new Date()) {
       if (!validDate(s.d)) continue;
       const tent = TENTATIVE.includes(p.status);
       const tag = s.done || p.status === "Shoot Complete" || p.status === "Complete" ? " (done)" : tent ? (p.status === "Quoted" ? " (quoted)" : " (deposit due)") : "";
-      const summary = (p.f ? "[Freelance] " : "[" + (p.biz === "CineLikha Films" ? "CineLikha Films" : "EC Cine") + "] ") + name + (p.title ? " – " + p.title : "") + (s.n !== "Main shoot" ? " – " + s.n : "") + tag;
+      const many = !s.done && busy[s.d] && busy[s.d].size > 1 ? busy[s.d].size : 0;
+      const summary = (many ? "⚠ " + many + " shoots this day · " : "") + (p.f ? "[Freelance] " : "[" + (p.biz === "CineLikha Films" ? "CineLikha Films" : "EC Cine") + "] ") + name + (p.title ? " – " + p.title : "") + (s.n !== "Main shoot" ? " – " + s.n : "") + tag;
       const desc = [s.n, p.client ? "Client: " + p.client : "", p.company ? "Company: " + p.company : "", "Status: " + (p.status || ""), p.desc || ""].filter(Boolean).join("\n");
       L.push("BEGIN:VEVENT", "UID:" + p.id + "-" + s.key + "@eccfp", "DTSTAMP:" + stamp);
       if (validTime(s.t)) {
