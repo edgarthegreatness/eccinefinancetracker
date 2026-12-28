@@ -368,6 +368,61 @@ header h1{font-family:"Josefin Sans","Century Gothic",sans-serif;padding-top:.08
 @media (max-width:600px){.marquee{padding-block:9px}.sticker{font-size:12px}}
 @media (prefers-reduced-motion:reduce){.marquee .track,.marquee i,.sticker{animation:none!important}}
 
+/* ---- calendar ---- */
+.cal-head{display:flex;align-items:center;gap:8px;margin:0 0 12px}
+.cal-head b{font:700 24px/1 "Josefin Sans",sans-serif;letter-spacing:-.02em;padding-top:.15em;flex:1;text-align:center}
+.cal-arrow,.cal-today{min-width:44px;height:44px;border:1px solid var(--butter);background:none;color:var(--butter);font:700 18px/1 "Albert Sans",sans-serif;cursor:pointer}
+.cal-today{font:700 14px/1 "Josefin Sans",sans-serif;padding:3px 14px 0;letter-spacing:.02em;order:9}
+@media (hover:hover){.cal-arrow:hover,.cal-today:hover{background:var(--butter);color:var(--ground)}}
+.cal-wd,.cal-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.cal-wd span{font:600 11px/1 "Albert Sans",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:center;padding:6px 0}
+.cd{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:58px;padding:6px 5px;border:1px solid var(--line);background:var(--card);color:var(--butter);font:inherit;text-align:left;cursor:pointer;overflow:hidden}
+.cd .dn{font:700 15px/1 "Josefin Sans",sans-serif;padding-top:.12em;min-width:24px;height:24px;display:grid;place-items:center}
+.cd.out{opacity:.35}
+.cd.td .dn{background:var(--red);color:var(--ground);border-radius:99px}
+.cd.sel{border:2px solid var(--butter);background:var(--accentbg)}
+@media (hover:hover){.cd:hover{border-color:var(--butter)}}
+.cd .evs{display:none;flex-direction:column;gap:2px;width:100%}
+.cd .ev{display:block;font:600 11px/1.25 "Albert Sans",sans-serif;font-style:normal;padding:2px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cd .ev.more{color:var(--muted);padding-left:2px}
+.dots{display:flex;gap:3px;flex-wrap:wrap;margin-top:auto}
+.dots i,.cal-key i{display:block;width:8px;height:8px;border-radius:99px}
+.k-book{background:var(--red);color:var(--ground)}
+.k-pend{background:transparent;box-shadow:inset 0 0 0 2px var(--red);color:var(--red)}
+.k-tent{background:transparent;box-shadow:inset 0 0 0 2px var(--butter);color:var(--butter)}
+.k-done{background:var(--butter);color:var(--ground)}
+@media (min-width:600px){.cd{min-height:96px}.cd .evs{display:flex}.cd .dots{display:none}}
+@media (min-width:1100px){.cd{min-height:118px}}
+.cal-key{display:flex;flex-wrap:wrap;gap:8px 16px;margin:12px 0 4px;font-size:13px;color:var(--muted)}
+.cal-key span{display:flex;align-items:center;gap:7px}
+.cal-key i{width:11px;height:11px}
+.cal-list-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:26px 0 10px;padding-bottom:10px;border-bottom:3px solid var(--butter)}
+.cal-list-h b{font:700 22px/1.1 "Josefin Sans",sans-serif;letter-spacing:-.02em;padding-top:.12em}
+.cal-list-h .cal-today{order:0;height:38px}
+.agenda{display:flex;align-items:center;gap:14px;padding:12px 4px;border-bottom:1px solid var(--line);cursor:pointer;background:none!important;box-shadow:none!important;color:var(--butter)!important}
+.agenda .ag-d{flex:none;width:52px;text-align:center;padding:8px 0 6px;border-left:6px solid var(--red)}
+.agenda.k-pend .ag-d{border-left-color:var(--red);border-left-style:dashed}
+.agenda.k-tent .ag-d{border-left-color:var(--butter);border-left-style:dashed}
+.agenda.k-done .ag-d{border-left-color:var(--butter)}
+.agenda .ag-d b{display:block;font:700 26px/1 "Josefin Sans",sans-serif;letter-spacing:-.04em;padding-top:.1em}
+.agenda .ag-d small{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.agenda .ag-w{flex:1;min-width:0}
+.agenda .t{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.agenda .s{color:var(--muted);font-size:14px}
+.agenda .chip{flex:none}
+@media (hover:hover){.agenda:hover{background:var(--accentbg)!important}}
+.cal-card{border:1px solid var(--butter);padding:14px 12px 12px}
+.cal.mini .cd{min-height:0;aspect-ratio:1/1;align-items:center;justify-content:center;padding:2px;gap:2px;background:transparent;border-color:transparent}
+.cal.mini .cd.has{background:var(--card);border-color:var(--line)}
+.cal.mini .cd .dots{display:flex;margin-top:0;justify-content:center}
+.cal.mini .cd .dots i{width:6px;height:6px}
+.cal.mini .cd .evs{display:none}
+.cal-card .cal-head b{font-size:20px}
+.cal-card .cal-arrow,.cal-card .cal-today{height:38px;min-width:38px}
+.cal-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;font-size:14px;color:var(--muted)}
+.cal-foot .btn{width:auto;margin:0;padding:12px 18px 9px}
+@media (min-width:900px){.cal-card{max-width:520px}}
+
 /* ---- sidebar on every screen size: slide-in drawer on phones, fixed rail on desktop ---- */
 .topbar,#scrim{display:none}
 nav button.shut{display:none}
@@ -405,6 +460,7 @@ nav button.shut{display:none}
 <nav id="sidenav" aria-label="Sections">
 <button class="shut" type="button" onclick="navOpen(0)" aria-label="Close menu">&#10005;</button>
 <button data-t="home" onclick="go('home')">Overview</button>
+<button data-t="cal" onclick="go('cal')">Calendar</button>
 <button data-t="work" onclick="go('work')">Work</button>
 <button data-t="free" onclick="go('free')">Freelance</button>
 <button data-t="pend" onclick="go('pend')">Pending Dates</button>
@@ -454,18 +510,18 @@ function render(){
  var pc=S.projects.filter(isPd).length;
  document.querySelector('nav button[data-t="pend"]').textContent=pc?'Pending Dates ('+pc+')':'Pending Dates';
  var mb=document.getElementById('menu');if(mb){if(bn+pc)mb.setAttribute('data-n',bn+pc);else mb.removeAttribute('data-n')}
- $('#fab').style.display=(tab==='home'||tab==='give'||tab==='pend'||(tab==='work'&&W==='tasks'))?'none':'block';
+ $('#fab').style.display=(tab==='home'||tab==='cal'||tab==='give'||tab==='pend'||(tab==='work'&&W==='tasks'))?'none':'block';
  $('#fab').textContent=(tab==='work'&&W==='proj')?'+ New project':tab==='free'?'+ New freelance':'+ New expense';
  var tn=document.querySelector('nav button[data-t="'+tab+'"]'),tl=$('#tabname');if(tn&&tl)tl.textContent=tn.textContent;
  var mn=$('#main');mn.classList.toggle('anim',ANIM);
- mn.innerHTML=tab==='home'?home():tab==='give'?giveTab():tab==='pend'?pendTab():tab==='free'?frSum()+projList(true):workTab();
+ mn.innerHTML=tab==='home'?home():tab==='cal'?calTab():tab==='give'?giveTab():tab==='pend'?pendTab():tab==='free'?frSum()+projList(true):workTab();
  if(ANIM){countUp();ANIM=false}
  requestAnimationFrame(function(){document.querySelectorAll('.bar i[data-w]').forEach(function(b){b.style.width=b.dataset.w+'%'});document.querySelectorAll('.chart i[data-h]').forEach(function(b){b.style.height=b.dataset.h+'%'})});
  if(Q)filterQ(Q);
 }
 function home(){
  var t=totals();
- var h=greet()+ctrl()+'<div class="hero"><small>Total booked, '+plabel()+' ('+t.n+')</small><b class="num" data-count="'+(t.rev*0.8)+'">'+fmt(t.rev*0.8)+'</b>'+bar(t.rev?t.rec/t.rev:0,'hbar')+'<div class="sub"><span>Received '+fmt(t.rec*0.8)+'</span><span>To collect '+fmt((t.rev-t.rec)*0.8)+'</span></div></div>'+pipeline()+nextUp()+chart()+yearBox()+bookedBox()+alloc(t);
+ var h=greet()+ctrl()+'<div class="hero"><small>Total booked, '+plabel()+' ('+t.n+')</small><b class="num" data-count="'+(t.rev*0.8)+'">'+fmt(t.rev*0.8)+'</b>'+bar(t.rev?t.rec/t.rev:0,'hbar')+'<div class="sub"><span>Received '+fmt(t.rec*0.8)+'</span><span>To collect '+fmt((t.rev-t.rec)*0.8)+'</span></div></div>'+pipeline()+nextUp()+calHome()+chart()+yearBox()+bookedBox()+alloc(t);
  h+='<div class="grid">'+
  stp('Tithe given',fmt(t.given)+' of '+fmt(t.tt),t.tt?t.given/t.tt:0)+
  stp('Offering given',fmt(t.offGiven)+' of '+fmt(t.off),t.off?t.offGiven/t.off:0)+
@@ -1051,6 +1107,63 @@ function fltCtl(L){
 }
 function filterQ(v){Q=v;var q=v.trim().toLowerCase();document.querySelectorAll('#main .card[data-q]').forEach(function(c){c.style.display=!q||c.dataset.q.indexOf(q)>=0?'':'none'})}
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('#sidenav').classList.contains('open'))navOpen(0);else if(e.key==='Escape'&&$('#sheet').classList.contains('open'))closeSheet();else if(e.key==='/'&&!$('#sheet').classList.contains('open')&&document.activeElement.tagName!=='INPUT'){var s=$('.search');if(s){e.preventDefault();s.focus()}}});
+
+/* ---- calendar: shoot days from every project ---- */
+var CM=ymd(new Date()).slice(0,7),CD='';
+var WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function calEv(){
+ var o=[];
+ S.projects.forEach(function(p){if(p.status==='No Response'||p.status==='Rejected')return;
+  if(p.edate)o.push({p:p,i:-1,d:p.edate,t:p.etime,t2:p.etime2,l:p.eloc,n:'Main shoot',done:!!p.mdone});
+  (p.days||[]).forEach(function(x,i){if(x.date)o.push({p:p,i:i,d:x.date,t:x.etime,t2:x.etime2,l:x.loc,n:x.desc||'Additional shoot',done:!!x.done})})});
+ return o.sort(function(a,b){return (a.d+(a.t||'99')).localeCompare(b.d+(b.t||'99'))});
+}
+function evKind(e){var s=e.p.status;if(e.done||s==='Shoot Complete'||s==='Complete')return 'done';if(s==='Quoted')return 'tent';if(s==='Retainer Fee Pending')return 'pend';return 'book'}
+var KL={book:'Booked',pend:'Retainer pending',tent:'Quoted, not booked',done:'Shoot done'};
+function shiftM(m,n){var a=m.split('-');return ymd(new Date(+a[0],+a[1]-1+n,1)).slice(0,7)}
+function evName(e){return e.p.company||e.p.client||'Project'}
+function calGrid(m,mini){
+ var a=m.split('-'),y=+a[0],mo=+a[1]-1,first=new Date(y,mo,1),off=first.getDay(),nd=new Date(y,mo+1,0).getDate(),cells=Math.ceil((off+nd)/7)*7,td=today(),map={};
+ calEv().forEach(function(e){(map[e.d]=map[e.d]||[]).push(e)});
+ var h='<div class="cal'+(mini?' mini':'')+'" role="grid" aria-label="'+esc(mlabel(m))+'"><div class="cal-wd" role="row">'+WD.map(function(w){return '<span role="columnheader">'+(mini?w.charAt(0):w)+'</span>'}).join('')+'</div><div class="cal-days">';
+ for(var i=0;i<cells;i++){
+  var d=new Date(y,mo,1-off+i),k=ymd(d),ev=map[k]||[],km=k.slice(0,7),out=km!==m;
+  var cls='cd'+(out?' out':'')+(k===td?' td':'')+(k===CD?' sel':'')+(ev.length?' has':'');
+  var lab=d.toLocaleDateString('en-PH',{weekday:'long',month:'long',day:'numeric'})+(ev.length?', '+ev.length+' shoot'+(ev.length===1?'':'s'):'');
+  var on=mini?"CD='"+k+"';CM='"+km+"';go('cal')":"CD=(CD==='"+k+"'?'':'"+k+"');CM='"+km+"';render()";
+  var inner='<span class="dn">'+d.getDate()+'</span>';
+  if(ev.length){
+   if(mini)inner+='<span class="dots">'+ev.slice(0,3).map(function(e){return '<i class="k-'+evKind(e)+'"></i>'}).join('')+'</span>';
+   else inner+='<span class="evs">'+ev.slice(0,2).map(function(e){return '<i class="ev k-'+evKind(e)+'">'+esc(evName(e))+'</i>'}).join('')+(ev.length>2?'<i class="ev more">+'+(ev.length-2)+' more</i>':'')+'</span><span class="dots">'+ev.slice(0,3).map(function(e){return '<i class="k-'+evKind(e)+'"></i>'}).join('')+'</span>';
+  }
+  h+='<button type="button" class="'+cls+'" onclick="'+on+'" aria-label="'+esc(lab)+'"'+(k===CD?' aria-pressed="true"':'')+'>'+inner+'</button>';
+ }
+ return h+'</div></div>';
+}
+function calHead(mini){
+ var cm=ymd(new Date()).slice(0,7);
+ return '<div class="cal-head"><button type="button" class="cal-arrow" onclick="CM=shiftM(CM,-1);CD=\'\';render()" aria-label="Previous month">&#8592;</button><b>'+esc(mlabel(CM))+'</b><button type="button" class="cal-arrow" onclick="CM=shiftM(CM,1);CD=\'\';render()" aria-label="Next month">&#8594;</button>'+(CM!==cm||(!mini&&CD&&CD!==today())?'<button type="button" class="cal-today" onclick="CM=\''+cm+'\';CD='+(mini?"''":"today()")+';render()">Today</button>':'')+'</div>';
+}
+function calLegend(){return '<div class="cal-key">'+['book','pend','tent','done'].map(function(k){return '<span><i class="k-'+k+'"></i>'+KL[k]+'</span>'}).join('')+'</div>'}
+function evRow(e){
+ var p=e.p,dd=e.d.split('-'),dt=new Date(+dd[0],+dd[1]-1,+dd[2]);
+ var info=[e.n,(e.t?e.t+(e.t2?' to '+e.t2:''):'All day'),e.l].filter(Boolean).map(esc).join(' · ');
+ return '<div class="agenda k-'+evKind(e)+'" onclick="editProj(\''+p.id+'\')"><div class="ag-d"><b class="num">'+dt.getDate()+'</b><small>'+WD[dt.getDay()]+'</small></div><div class="ag-w"><div class="t">'+esc(evName(e))+(p.title?' · '+esc(p.title):'')+'</div><div class="s">'+info+'</div></div><span class="chip" data-s="'+esc(e.done?'Shoot Complete':p.status)+'">'+esc(e.done?'Done':({'Retainer Fee Pending':'Deposit due','Shoot Complete':'Shot','Complete':'Done'})[p.status]||p.status)+'</span></div>';
+}
+function calTab(){
+ var evs=calEv(),inM2=evs.filter(function(e){return e.d.slice(0,7)===CM}),list=CD?evs.filter(function(e){return e.d===CD}):inM2;
+ var h='<h3>Calendar</h3>'+calHead(false)+calGrid(CM,false)+calLegend();
+ var ttl=CD?dlabel(CD):'Shoots in '+mlabel(CM)+' ('+inM2.length+')';
+ h+='<div class="cal-list-h"><b>'+esc(ttl)+'</b>'+(CD?'<button type="button" class="cal-today" onclick="CD=\'\';render()">Whole month</button>':'')+'</div>';
+ h+=list.length?list.map(evRow).join(''):'<div class="empty">'+(CD?'No shoots on this day.':'No shoots this month.')+'<br>Shoot dates come from each project\u2019s Shoot days section.</div>';
+ var nd=S.projects.filter(isPd).length;
+ if(nd)h+='<button class="btn" onclick="go(\'pend\')">'+nd+' booked project'+(nd===1?'':'s')+' still need a shoot date</button>';
+ return h;
+}
+function calHome(){
+ var cm=ymd(new Date()).slice(0,7),n=calEv().filter(function(e){return e.d.slice(0,7)===CM}).length;
+ return '<h3>Calendar</h3><div class="cal-card">'+calHead(true)+calGrid(CM,true)+'<div class="cal-foot"><span>'+n+' shoot'+(n===1?'':'s')+' in '+esc(mlabel(CM).split(' ')[0])+'</span><button type="button" class="btn p" onclick="CD=\'\';go(\'cal\')">Open calendar</button></div></div>';
+}
 M=ymd(new Date()).slice(0,7);
 render();
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
