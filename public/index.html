@@ -399,7 +399,12 @@ header h1{font-family:"Josefin Sans","Century Gothic",sans-serif;padding-top:.08
 .cal-key i.k-shape{background:var(--muted)}
 .cd .ev.fr{border-left:4px dashed var(--ground);padding-left:4px}
 .cd .ev.fr.k-pend,.cd .ev.fr.k-tent{border-left-color:currentColor}
-.cal-f{margin:0 0 12px}
+.tag.cl{background:var(--red);color:var(--ground);border-color:var(--red)}
+.next .tag.cl{background:var(--ground);color:var(--red);border-color:var(--ground)}
+.dots i.cl,.cal-key i.cl{border-radius:0;transform:rotate(45deg) scale(.85)}
+.cd .ev.cl{border-left:4px double var(--ground);padding-left:4px}
+.cd .ev.cl.k-pend,.cd .ev.cl.k-tent{border-left-color:currentColor}
+.cal-f{margin:0 0 12px;flex-wrap:wrap}
 .cal-card .cal-f{margin-bottom:10px}
 
 .cal-head{display:flex;align-items:center;gap:8px;margin:0 0 12px}
@@ -1149,11 +1154,12 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('#sidenav
 var CM=ymd(new Date()).slice(0,7),CD='';
 var WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 var CF='';
-function bizName(p){return p.f?'Freelance':(p.biz==='CineLikha Films'?'CineLikha':'EC Cine')}
-function bizTag(p){return '<span class="tag '+(p.f?'fr':'ec')+'">'+bizName(p)+'</span>'}
+function bizKey(p){return p.f?'fr':(p.biz==='CineLikha Films'?'cl':'ec')}
+function bizName(p){return {fr:'Freelance',cl:'CineLikha Films',ec:'EC Cine'}[bizKey(p)]}
+function bizTag(p){return '<span class="tag '+bizKey(p)+'">'+bizName(p)+'</span>'}
 function calEv(){
  var o=[];
- S.projects.forEach(function(p){if(p.status==='No Response'||p.status==='Rejected')return;if(CF==='ec'&&p.f||CF==='fr'&&!p.f)return;
+ S.projects.forEach(function(p){if(p.status==='No Response'||p.status==='Rejected')return;if(CF&&bizKey(p)!==CF)return;
   if(p.edate)o.push({p:p,i:-1,d:p.edate,t:p.etime,t2:p.etime2,l:p.eloc,n:'Main shoot',done:!!p.mdone});
   (p.days||[]).forEach(function(x,i){if(x.date)o.push({p:p,i:i,d:x.date,t:x.etime,t2:x.etime2,l:x.loc,n:x.desc||'Additional shoot',done:!!x.done})})});
  return o.sort(function(a,b){return (a.d+(a.t||'99')).localeCompare(b.d+(b.t||'99'))});
@@ -1173,8 +1179,8 @@ function calGrid(m,mini){
   var on=mini?"CD='"+k+"';CM='"+km+"';go('cal')":"CD=(CD==='"+k+"'?'':'"+k+"');CM='"+km+"';render()";
   var inner='<span class="dn">'+d.getDate()+'</span>';
   if(ev.length){
-   if(mini)inner+='<span class="dots">'+ev.slice(0,3).map(function(e){return '<i class="k-'+evKind(e)+(e.p.f?' fr':'')+'"></i>'}).join('')+'</span>';
-   else inner+='<span class="evs">'+ev.slice(0,2).map(function(e){return '<i class="ev k-'+evKind(e)+(e.p.f?' fr':'')+'">'+esc(evName(e))+'</i>'}).join('')+(ev.length>2?'<i class="ev more">+'+(ev.length-2)+' more</i>':'')+'</span><span class="dots">'+ev.slice(0,3).map(function(e){return '<i class="k-'+evKind(e)+(e.p.f?' fr':'')+'"></i>'}).join('')+'</span>';
+   if(mini)inner+='<span class="dots">'+ev.slice(0,3).map(function(e){return '<i class="k-'+evKind(e)+' '+bizKey(e.p)+'"></i>'}).join('')+'</span>';
+   else inner+='<span class="evs">'+ev.slice(0,2).map(function(e){return '<i class="ev k-'+evKind(e)+' '+bizKey(e.p)+'">'+esc(evName(e))+'</i>'}).join('')+(ev.length>2?'<i class="ev more">+'+(ev.length-2)+' more</i>':'')+'</span><span class="dots">'+ev.slice(0,3).map(function(e){return '<i class="k-'+evKind(e)+' '+bizKey(e.p)+'"></i>'}).join('')+'</span>';
   }
   h+='<button type="button" class="'+cls+'" onclick="'+on+'" aria-label="'+esc(lab)+'"'+(k===CD?' aria-pressed="true"':'')+'>'+inner+'</button>';
  }
@@ -1184,8 +1190,8 @@ function calHead(mini){
  var cm=ymd(new Date()).slice(0,7);
  return '<div class="cal-head"><button type="button" class="cal-arrow" onclick="CM=shiftM(CM,-1);CD=\'\';render()" aria-label="Previous month">&#8592;</button><b>'+esc(mlabel(CM))+'</b><button type="button" class="cal-arrow" onclick="CM=shiftM(CM,1);CD=\'\';render()" aria-label="Next month">&#8594;</button>'+(CM!==cm||(!mini&&CD&&CD!==today())?'<button type="button" class="cal-today" onclick="CM=\''+cm+'\';CD='+(mini?"''":"today()")+';render()">Today</button>':'')+'</div>';
 }
-function calLegend(){return '<div class="cal-key">'+['book','pend','tent','done'].map(function(k){return '<span><i class="k-'+k+'"></i>'+KL[k]+'</span>'}).join('')+'</div><div class="cal-key"><span><i class="k-shape"></i>EC Cine</span><span><i class="k-shape fr"></i>Freelance</span></div>'}
-function calFilter(){return '<div class="fchips cal-f">'+[['','All'],['ec','EC Cine'],['fr','Freelance']].map(function(x){return '<button type="button" class="'+(CF===x[0]?'on':'')+'" onclick="CF=\''+x[0]+'\';render()">'+x[1]+'</button>'}).join('')+'</div>'}
+function calLegend(){return '<div class="cal-key">'+['book','pend','tent','done'].map(function(k){return '<span><i class="k-'+k+'"></i>'+KL[k]+'</span>'}).join('')+'</div><div class="cal-key"><span><i class="k-shape ec"></i>EC Cine</span><span><i class="k-shape cl"></i>CineLikha Films</span><span><i class="k-shape fr"></i>Freelance</span></div>'}
+function calFilter(){return '<div class="fchips cal-f">'+[['','All'],['ec','EC Cine'],['cl','CineLikha'],['fr','Freelance']].map(function(x){return '<button type="button" class="'+(CF===x[0]?'on':'')+'" onclick="CF=\''+x[0]+'\';render()">'+x[1]+'</button>'}).join('')+'</div>'}
 function evRow(e){
  var p=e.p,dd=e.d.split('-'),dt=new Date(+dd[0],+dd[1]-1,+dd[2]);
  var info=[e.n,(e.t?e.t+(e.t2?' to '+e.t2:''):'All day'),e.l].filter(Boolean).map(esc).join(' · ');

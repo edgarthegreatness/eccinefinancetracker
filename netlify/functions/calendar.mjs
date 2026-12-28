@@ -71,7 +71,7 @@ export function buildIcs(state, now = new Date()) {
       if (!validDate(s.d)) continue;
       const tent = TENTATIVE.includes(p.status);
       const tag = s.done || p.status === "Shoot Complete" || p.status === "Complete" ? " (done)" : tent ? (p.status === "Quoted" ? " (quoted)" : " (deposit due)") : "";
-      const summary = (p.f ? "[Freelance] " : "[" + (p.biz === "CineLikha Films" ? "CineLikha" : "EC Cine") + "] ") + name + (p.title ? " – " + p.title : "") + (s.n !== "Main shoot" ? " – " + s.n : "") + tag;
+      const summary = (p.f ? "[Freelance] " : "[" + (p.biz === "CineLikha Films" ? "CineLikha Films" : "EC Cine") + "] ") + name + (p.title ? " – " + p.title : "") + (s.n !== "Main shoot" ? " – " + s.n : "") + tag;
       const desc = [s.n, p.client ? "Client: " + p.client : "", p.company ? "Company: " + p.company : "", "Status: " + (p.status || ""), p.desc || ""].filter(Boolean).join("\n");
       L.push("BEGIN:VEVENT", "UID:" + p.id + "-" + s.key + "@eccfp", "DTSTAMP:" + stamp);
       if (validTime(s.t)) {
