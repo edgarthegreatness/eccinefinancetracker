@@ -368,6 +368,24 @@ header h1{font-family:"Josefin Sans","Century Gothic",sans-serif;padding-top:.08
 @media (max-width:600px){.marquee{padding-block:9px}.sticker{font-size:12px}}
 @media (prefers-reduced-motion:reduce){.marquee .track,.marquee i,.sticker{animation:none!important}}
 
+
+/* ---- date warnings and Google Calendar ---- */
+.dwarn:empty{display:none}
+.dwarn{margin:10px 0 4px;padding:12px 14px;background:var(--red);color:var(--ground);font-size:14px;line-height:1.4}
+.dwarn .btn.p{margin-top:10px;background:var(--ground);border-color:var(--ground);color:var(--butter)}
+.badbox{border:3px solid var(--red);padding:14px 14px 4px;margin:0 0 18px}
+.badbox>b{display:block;font:700 20px/1.15 "Josefin Sans",sans-serif;letter-spacing:-.02em;color:var(--red);padding-top:.1em}
+.badbox>p{margin:6px 0 4px;font-size:14px;color:var(--muted)}
+.badrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:12px 0;border-top:1px solid var(--line)}
+.badrow .t{font-weight:700}.badrow .s{font-size:14px;color:var(--muted)}
+.badrow .btn{width:auto;margin:0;padding:11px 16px 9px}
+.gcal{border:1px solid var(--butter);padding:16px}
+.gcal p{margin:0 0 12px;font-size:15px;line-height:1.5}
+.gcal label{margin-top:4px}
+.gcal input{font-size:13px!important;color:var(--butter)}
+.gcal .row2 .btn{margin-top:12px}
+.steps{margin:16px 0 12px;padding-left:22px;font-size:15px;line-height:1.5}
+.steps li{margin-bottom:6px}
 /* ---- calendar ---- */
 .cal-head{display:flex;align-items:center;gap:8px;margin:0 0 12px}
 .cal-head b{font:700 24px/1 "Josefin Sans",sans-serif;letter-spacing:-.02em;padding-top:.15em;flex:1;text-align:center}
@@ -725,7 +743,7 @@ function bookedBox2(){
 }
 var BT='ag';
 function dayRow(d,i){
- return '<div class="dayc"><label>Description<input value="'+esc(d.desc)+'" placeholder="e.g. Interview day, pickup shots" oninput="D.days['+i+'].desc=this.value;upd()"></label><div class="row2"><label>Date<input type="date" value="'+esc(d.date)+'" oninput="D.days['+i+'].date=this.value;upd()"></label><label>Budget (₱)<input type="number" inputmode="decimal" value="'+(d.budget||'')+'" oninput="D.days['+i+'].budget=+this.value;upd()"></label></div><div class="row2"><label>Starts<input type="time" value="'+esc(d.etime)+'" oninput="D.days['+i+'].etime=this.value;upd()"></label><label>Ends<input type="time" value="'+esc(d.etime2)+'" oninput="D.days['+i+'].etime2=this.value;upd()"></label></div><label>Location<input value="'+esc(d.loc)+'" placeholder="Venue or address" oninput="D.days['+i+'].loc=this.value;upd()"></label><div id="cald'+i+'"></div><button class="btn d" onclick="delDay('+i+')">Remove this shoot day</button></div>';
+ return '<div class="dayc"><label>Description<input value="'+esc(d.desc)+'" placeholder="e.g. Interview day, pickup shots" oninput="D.days['+i+'].desc=this.value;upd()"></label><div class="row2"><label>Date<input type="date" value="'+esc(d.date)+'" oninput="D.days['+i+'].date=this.value;upd()" onchange="D.days['+i+'].date=this.value;upd()"></label><label>Budget (₱)<input type="number" inputmode="decimal" value="'+(d.budget||'')+'" oninput="D.days['+i+'].budget=+this.value;upd()"></label></div><div class="dwarn" id="dw'+i+'"></div><div class="row2"><label>Starts<input type="time" value="'+esc(d.etime)+'" oninput="D.days['+i+'].etime=this.value;upd()" onchange="D.days['+i+'].etime=this.value;upd()"></label><label>Ends<input type="time" value="'+esc(d.etime2)+'" oninput="D.days['+i+'].etime2=this.value;upd()" onchange="D.days['+i+'].etime2=this.value;upd()"></label></div><label>Location<input value="'+esc(d.loc)+'" placeholder="Venue or address" oninput="D.days['+i+'].loc=this.value;upd()"></label><div id="cald'+i+'"></div><button class="btn d" onclick="delDay('+i+')">Remove this shoot day</button></div>';
 }
 function addDay(){D.days=D.days||[];D.days.push({date:'',etime:'',etime2:'',loc:'',budget:0});projSheet()}
 function delDay(i){D.days.splice(i,1);projSheet()}
@@ -757,15 +775,15 @@ function projSheet2(){
   '<label>Status<select id="stat" onchange="D.status=this.value;fixSt(D);this.value=D.status;upd()">'+sts.map(function(s){return '<option'+(D.status===s?' selected':'')+'>'+s+'</option>'}).join('')+'</select></label>')+
  sec('03','s3','Payment and deposit',
   '<label>Deposit status (Received books the project)<select id="dst" onchange="depSt(this.value)"><option'+(D.depst==='Received'?'':' selected')+'>Pending</option><option'+(D.depst==='Received'?' selected':'')+'>Received</option></select></label>'+
-  '<div class="row2"><label>Deposit received (₱)<input type="number" inputmode="decimal" value="'+(D.dep||'')+'" oninput="D.dep=+this.value;if((+D.received||0)<D.dep)D.received=D.dep;upd()"></label><label>Deposit date<input type="date" value="'+esc(D.depdate)+'" oninput="D.depdate=this.value"></label></div>'+
+  '<div class="row2"><label>Deposit received (₱)<input type="number" inputmode="decimal" value="'+(D.dep||'')+'" oninput="D.dep=+this.value;if((+D.received||0)<D.dep)D.received=D.dep;upd()"></label><label>Deposit date<input type="date" value="'+esc(D.depdate)+'" oninput="D.depdate=this.value" onchange="D.depdate=this.value"></label></div>'+
   '<div class="cap">Deposit allocation</div><div class="sum" id="dep"></div>')+
  (D.f?sec('04','s4','Schedule',
-  '<label>Shoot or event date<input type="date" value="'+esc(D.edate)+'" oninput="D.edate=this.value;upd()"></label>'+
-  '<div class="row2"><label>Starts<input type="time" value="'+esc(D.etime)+'" oninput="D.etime=this.value;upd()"></label><label>Ends<input type="time" value="'+esc(D.etime2)+'" oninput="D.etime2=this.value;upd()"></label></div>'+
+  '<label>Shoot or event date<input type="date" value="'+esc(D.edate)+'" oninput="D.edate=this.value;upd()" onchange="D.edate=this.value;upd()"></label><div class="dwarn" id="dwm"></div>'+
+  '<div class="row2"><label>Starts<input type="time" value="'+esc(D.etime)+'" oninput="D.etime=this.value;upd()" onchange="D.etime=this.value;upd()"></label><label>Ends<input type="time" value="'+esc(D.etime2)+'" oninput="D.etime2=this.value;upd()" onchange="D.etime2=this.value;upd()"></label></div>'+
   '<label>Location<input value="'+esc(D.eloc)+'" placeholder="Venue or address" oninput="D.eloc=this.value;upd()"></label>'+
   '<div id="cal"></div>'):'')+
  sec('0'+(D.f?5:4),'s5','Shoot days and budget',
-  (D.f?'<p style="color:var(--muted);font-size:14px;margin:10px 0 0">The main shoot uses the shoot date in Schedule. Budgets exclude the deposit.</p>':'<p style="color:var(--muted);font-size:14px;margin:10px 0 0">Main shoot first, then any additional days. Budgets exclude the deposit.</p><div class="cap">Main shoot</div><label>Date<input type="date" value="'+esc(D.edate)+'" oninput="D.edate=this.value;upd()"></label><div class="row2"><label>Starts<input type="time" value="'+esc(D.etime)+'" oninput="D.etime=this.value;upd()"></label><label>Ends<input type="time" value="'+esc(D.etime2)+'" oninput="D.etime2=this.value;upd()"></label></div><label>Location<input value="'+esc(D.eloc)+'" placeholder="Venue or address" oninput="D.eloc=this.value;upd()"></label>')+
+  (D.f?'<p style="color:var(--muted);font-size:14px;margin:10px 0 0">The main shoot uses the shoot date in Schedule. Budgets exclude the deposit.</p>':'<p style="color:var(--muted);font-size:14px;margin:10px 0 0">Main shoot first, then any additional days. Budgets exclude the deposit.</p><div class="cap">Main shoot</div><label>Date<input type="date" value="'+esc(D.edate)+'" oninput="D.edate=this.value;upd()" onchange="D.edate=this.value;upd()"></label><div class="dwarn" id="dwm"></div><div class="row2"><label>Starts<input type="time" value="'+esc(D.etime)+'" oninput="D.etime=this.value;upd()" onchange="D.etime=this.value;upd()"></label><label>Ends<input type="time" value="'+esc(D.etime2)+'" oninput="D.etime2=this.value;upd()" onchange="D.etime2=this.value;upd()"></label></div><label>Location<input value="'+esc(D.eloc)+'" placeholder="Venue or address" oninput="D.eloc=this.value;upd()"></label>')+
   '<label>Main shoot budget (₱)<input type="number" inputmode="decimal" value="'+(D.dbud||'')+'" oninput="D.dbud=+this.value;upd()"></label>'+
   (D.f?'':'<div id="calm"></div>')+
   (D.days||[]).map(dayRow).join('')+
@@ -893,7 +911,7 @@ function mergeStates(a,b){
  return {projects:ml(a.projects,b.projects),expenses:ml(a.expenses,b.expenses),tomb:tomb,cfg:useB?(b.cfg||{}):(a.cfg||{}),cfgU:Math.max(a.cfgU||0,b.cfgU||0)};
 }
 function syncKey(){try{return localStorage.getItem(SKEY)||''}catch(e){return ''}}
-function setKey(v){try{localStorage.setItem(SKEY,v.trim())}catch(e){}}
+function setKey(v){try{localStorage.setItem(SKEY,v.trim())}catch(e){}FEED=''}
 function setSS(t){SS=t;var e=document.getElementById('ssline');if(e)e.textContent=t}
 function schedSync(){clearTimeout(STM);STM=setTimeout(function(){syncNow(false)},1500)}
 async function syncNow(manual){
@@ -965,13 +983,13 @@ function projSheet(){return projSheet2();
  (D.f?'':'<label>Belongs to<select onchange="D.biz=this.value"><option value="">Choose business</option><option'+(D.biz==='EC Cine'?' selected':'')+'>EC Cine</option><option'+(D.biz==='CineLikha Films'?' selected':'')+'>CineLikha Films</option></select></label>')+
  '<label>Project<input value="'+esc(D.title)+'" placeholder="e.g. Brand video, wedding film" oninput="D.title=this.value"></label>'+
  '<label>Description<textarea rows="3" placeholder="Scope, deliverables, notes" oninput="D.desc=this.value">'+esc(D.desc)+'</textarea></label>'+
- '<label>Shoot or event date<input type="date" value="'+esc(D.edate)+'" oninput="D.edate=this.value;upd()"></label>'+
- '<div class="row2"><label>Starts<input type="time" value="'+esc(D.etime)+'" oninput="D.etime=this.value;upd()"></label><label>Ends<input type="time" value="'+esc(D.etime2)+'" oninput="D.etime2=this.value;upd()"></label></div>'+
+ '<label>Shoot or event date<input type="date" value="'+esc(D.edate)+'" oninput="D.edate=this.value;upd()" onchange="D.edate=this.value;upd()"></label><div class="dwarn" id="dwm"></div>'+
+ '<div class="row2"><label>Starts<input type="time" value="'+esc(D.etime)+'" oninput="D.etime=this.value;upd()" onchange="D.etime=this.value;upd()"></label><label>Ends<input type="time" value="'+esc(D.etime2)+'" oninput="D.etime2=this.value;upd()" onchange="D.etime2=this.value;upd()"></label></div>'+
  '<label>Location<input value="'+esc(D.eloc)+'" placeholder="Venue or address" oninput="D.eloc=this.value;upd()"></label>'+
  '<label>Total quote (₱)<input type="number" inputmode="decimal" value="'+(D.quote||'')+'" oninput="D.quote=+this.value;upd()"></label>'+
  '<label>Status<select id="stat" onchange="D.status=this.value;fixSt(D);this.value=D.status;upd()">'+(D.f?['Quoted','No Response','Rejected','Retainer Fee Pending','Confirmed','Booked','Shoot Complete','Complete']:['Quoted','No Response','Rejected','Retainer Fee Pending','Booked','Shoot Complete','Complete']).map(function(s){return '<option'+(D.status===s?' selected':'')+'>'+s+'</option>'}).join('')+'</select></label>'+
  '<label>Amount received (₱, includes deposit)<input id="rcv" type="number" inputmode="decimal" value="'+(D.received||'')+'" oninput="D.received=+this.value;upd()"></label>'+
- '<h3>Deposit</h3><label>Deposit status (Received books the project)<select id="dst" onchange="depSt(this.value)"><option'+(D.depst==='Received'?'':' selected')+'>Pending</option><option'+(D.depst==='Received'?' selected':'')+'>Received</option></select></label><div class="row2"><label>Deposit received (₱)<input type="number" inputmode="decimal" value="'+(D.dep||'')+'" oninput="D.dep=+this.value;if((+D.received||0)<D.dep){D.received=D.dep;$(\'#rcv\').value=D.dep}upd()"></label><label>Deposit date<input type="date" value="'+esc(D.depdate)+'" oninput="D.depdate=this.value"></label></div><div class="sum" id="dep"></div>'+
+ '<h3>Deposit</h3><label>Deposit status (Received books the project)<select id="dst" onchange="depSt(this.value)"><option'+(D.depst==='Received'?'':' selected')+'>Pending</option><option'+(D.depst==='Received'?' selected':'')+'>Received</option></select></label><div class="row2"><label>Deposit received (₱)<input type="number" inputmode="decimal" value="'+(D.dep||'')+'" oninput="D.dep=+this.value;if((+D.received||0)<D.dep){D.received=D.dep;$(\'#rcv\').value=D.dep}upd()"></label><label>Deposit date<input type="date" value="'+esc(D.depdate)+'" oninput="D.depdate=this.value" onchange="D.depdate=this.value"></label></div><div class="sum" id="dep"></div>'+
  '<h3>Shoot days and budget</h3><p style="color:var(--muted);font-size:14px;margin:0 0 6px">The main shoot uses the shoot date above. Budgets exclude the deposit.</p><label>Main shoot budget (₱)<input type="number" inputmode="decimal" value="'+(D.dbud||'')+'" oninput="D.dbud=+this.value;upd()"></label>'+(D.days||[]).map(dayRow).join('')+'<button class="btn" onclick="addDay()">+ Additional shoot day</button>'+(D.f?'':'<button class="btn" onclick="spreadDays()">Spread budget evenly</button>')+'<label style="margin-top:16px">Other budget (deliverables, items not yet paid)</label>'+(D.other||[]).map(othRow).join('')+'<button class="btn" onclick="addOth()">+ Add other budget</button><div class="sum" id="dsum"></div>'+
  '<h3>Costing breakdown</h3>'+D.items.map(function(it,i){return '<div class="row"><input placeholder="Line item" value="'+esc(it.name)+'" oninput="D.items['+i+'].name=this.value"><input type="number" inputmode="decimal" placeholder="₱" value="'+(it.cost||'')+'" oninput="D.items['+i+'].cost=+this.value;upd()"><button onclick="delItem('+i+')">✕</button></div>'}).join('')+
  '<button class="btn" onclick="addItem()">+ Add cost line</button><div class="sum" id="sum"></div><div id="cal"></div>'+
@@ -982,6 +1000,7 @@ function projSheet(){return projSheet2();
 }
 function upd(){
  if(kind!=='p'||!D)return;
+ dateWarn();
  var cl=$('#cal');if(cl)cl.innerHTML=calHtml(D);
  var cm=$('#calm');if(cm)cm.innerHTML=calLinks(D,{date:D.edate,etime:D.etime,etime2:D.etime2,loc:D.eloc,desc:''});
  (D.days||[]).forEach(function(d,i){var e=$('#cald'+i);if(e)e.innerHTML=calLinks(D,d)});
@@ -994,6 +1013,9 @@ function upd(){
 function addItem(){D.items.push({name:'',cost:0});projSheet()}
 function delItem(i){D.items.splice(i,1);projSheet()}
 function saveProj(){
+ var bd=badDates(D);
+ if(bd.length&&armed!=='s'){armed='s';dateWarn();var w=document.querySelector('.dwarn:not(:empty)');if(w)w.scrollIntoView({block:'center',behavior:'smooth'});toast('Check the shoot date. It is before this project was booked');var sb=document.querySelector('.panel>.btn.p');if(sb)sb.textContent='Save anyway';return}
+ armed='';
  D.items=D.items.filter(function(i){return i.name||i.cost});
  D.days=(D.days||[]).filter(function(d){return d.date||d.budget||d.loc||d.desc});
  D.other=(D.other||[]).filter(function(o){return o.name||o.amt});
@@ -1021,7 +1043,7 @@ function expSheet(){
  openSheet('<h2>'+(isNew?'New expense':'Edit expense')+'</h2>'+
  '<label>Description<input value="'+esc(D.desc)+'" oninput="D.desc=this.value"></label>'+
  '<label>Amount (₱)<input type="number" inputmode="decimal" value="'+(D.amt||'')+'" oninput="D.amt=+this.value"></label>'+
- '<label>Date<input type="date" value="'+D.date+'" oninput="D.date=this.value"></label>'+
+ '<label>Date<input type="date" value="'+D.date+'" oninput="D.date=this.value" onchange="D.date=this.value"></label>'+
  '<label>Category<select onchange="D.cat=this.value">'+CATS.map(function(c){return '<option'+(D.cat===c?' selected':'')+'>'+c+'</option>'}).join('')+'</select></label>'+
  '<label>Linked project (optional; freelance projects use freelance capital)<select onchange="D.pid=this.value"><option value="">General business expense</option>'+S.projects.map(function(p){return '<option value="'+p.id+'"'+(D.pid===p.id?' selected':'')+'>'+esc(p.client||'Unnamed')+(p.title?' – '+esc(p.title):'')+(p.f?' (freelance)':'')+'</option>'}).join('')+'</select></label>'+
  '<button class="btn p" onclick="saveExp()">Save expense</button>'+(isNew?'':'<button class="btn d" id="de" onclick="delExp()">Delete expense</button>')+'<button class="btn" onclick="closeSheet()">Cancel</button>');
@@ -1152,18 +1174,68 @@ function evRow(e){
 }
 function calTab(){
  var evs=calEv(),inM2=evs.filter(function(e){return e.d.slice(0,7)===CM}),list=CD?evs.filter(function(e){return e.d===CD}):inM2;
- var h='<h3>Calendar</h3>'+calHead(false)+calGrid(CM,false)+calLegend();
+ var h='<h3>Calendar</h3>'+badBox()+calHead(false)+calGrid(CM,false)+calLegend();
  var ttl=CD?dlabel(CD):'Shoots in '+mlabel(CM)+' ('+inM2.length+')';
  h+='<div class="cal-list-h"><b>'+esc(ttl)+'</b>'+(CD?'<button type="button" class="cal-today" onclick="CD=\'\';render()">Whole month</button>':'')+'</div>';
  h+=list.length?list.map(evRow).join(''):'<div class="empty">'+(CD?'No shoots on this day.':'No shoots this month.')+'<br>Shoot dates come from each project\u2019s Shoot days section.</div>';
  var nd=S.projects.filter(isPd).length;
  if(nd)h+='<button class="btn" onclick="go(\'pend\')">'+nd+' booked project'+(nd===1?'':'s')+' still need a shoot date</button>';
- return h;
+ return h+gcalBox();
 }
 function calHome(){
  var cm=ymd(new Date()).slice(0,7),n=calEv().filter(function(e){return e.d.slice(0,7)===CM}).length;
- return '<h3>Calendar</h3><div class="cal-card">'+calHead(true)+calGrid(CM,true)+'<div class="cal-foot"><span>'+n+' shoot'+(n===1?'':'s')+' in '+esc(mlabel(CM).split(' ')[0])+'</span><button type="button" class="btn p" onclick="CD=\'\';go(\'cal\')">Open calendar</button></div></div>';
+ return '<h3>Calendar</h3>'+badBox()+'<div class="cal-card">'+calHead(true)+calGrid(CM,true)+'<div class="cal-foot"><span>'+n+' shoot'+(n===1?'':'s')+' in '+esc(mlabel(CM).split(' ')[0])+'</span><button type="button" class="btn p" onclick="CD=\'\';go(\'cal\')">Open calendar</button></div></div>';
 }
+
+/* ---- shoot dates set to the wrong year ---- */
+function bookedOn(p){return p.date||p.depdate||today()}
+function badDates(p){
+ if(!p||p.status==='Complete'||p.status==='Shoot Complete'||p.status==='No Response'||p.status==='Rejected')return [];
+ var ref=bookedOn(p),td=today();if(td<ref)ref=td;
+ var out=[];
+ function chk(i,d,done){if(!d||done||d>=ref)return;var md=d.slice(4),y=+d.slice(0,4),f=y+md;while(f<ref){y++;f=y+md}out.push({i:i,d:d,fix:f})}
+ chk(-1,p.edate,p.mdone);(p.days||[]).forEach(function(x,i){chk(i,x.date,x.done)});
+ return out;
+}
+function dateWarn(){
+ if(!D)return;
+ document.querySelectorAll('.dwarn').forEach(function(e){e.innerHTML=''});
+ badDates(D).forEach(function(b){var e=document.getElementById(b.i<0?'dwm':'dw'+b.i);if(!e)return;
+  e.innerHTML='<b>This date is before the project was booked ('+esc(dlabel(bookedOn(D)))+').</b> Did you mean '+esc(dlabel(b.fix))+'?<button type="button" class="btn p" onclick="fixD('+b.i+',\''+b.fix+'\')">Use '+esc(dlabel(b.fix))+'</button>'});
+}
+function fixD(i,f){if(i<0)D.edate=f;else if(D.days&&D.days[i])D.days[i].date=f;armed='';projSheet();toast('Date changed to '+dlabel(f))}
+function allBad(){var o=[];S.projects.forEach(function(p){badDates(p).forEach(function(b){o.push({p:p,b:b})})});return o}
+function fixSaved(id,i,f){S.projects.forEach(function(p){if(p.id!==id)return;if(i<0)p.edate=f;else if(p.days&&p.days[i])p.days[i].date=f});CM=f.slice(0,7);CD=f;save();render();toast('Moved to '+dlabel(f))}
+function badBox(){
+ var L=allBad();if(!L.length)return '';
+ return '<div class="badbox"><b>'+L.length+' shoot date'+(L.length===1?' looks':'s look')+' like the wrong year</b><p>These are earlier than the day the project was booked, so they show up in the past.</p>'+L.map(function(x){var p=x.p,n=x.b.i<0?'Main shoot':((p.days[x.b.i]||{}).desc||'Additional shoot');
+  return '<div class="badrow"><div><div class="t">'+esc(p.company||p.client||'Project')+(p.title?' · '+esc(p.title):'')+'</div><div class="s">'+esc(n)+': saved as '+esc(dlabel(x.b.d))+'</div></div><button type="button" class="btn p" onclick="fixSaved(\''+p.id+'\','+x.b.i+',\''+x.b.fix+'\')">Move to '+esc(dlabel(x.b.fix))+'</button></div>'}).join('')+'</div>';
+}
+
+/* ---- Google Calendar sync: a private subscription link served by /api/calendar.ics ---- */
+var FEED='';
+async function feedToken(){
+ var k=syncKey();if(!k||!(window.crypto&&crypto.subtle))return '';
+ var enc=new TextEncoder(),key=await crypto.subtle.importKey('raw',enc.encode(k),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+ var sig=new Uint8Array(await crypto.subtle.sign('HMAC',key,enc.encode('ec-calendar-feed-v1')));
+ return Array.prototype.map.call(sig,function(b){return ('0'+b.toString(16)).slice(-2)}).join('').slice(0,40);
+}
+function feedUrl(t){return location.origin+'/api/calendar.ics?k='+t}
+function gcalBox(){
+ var k=syncKey();
+ var h='<h3>Google Calendar</h3><div class="gcal">';
+ if(!k)return h+'<p>Turn on sync first: go to Overview, scroll to Sync and enter your sync key. Then come back here for your Google Calendar link.</p><button class="btn" onclick="go(\'home\');setTimeout(function(){var e=document.getElementById(\'ssline\');if(e)e.scrollIntoView({block:\'center\'})},400)">Go to Sync</button></div>';
+ if(location.protocol!=='https:')return h+'<p>Open the app from its web address to get your Google Calendar link.</p></div>';
+ h+='<p>Every shoot day in this app appears in your Google Calendar, and it keeps updating by itself as you add or change shoots. Booked shoots are marked confirmed; quotes and pending deposits are marked tentative.</p>'+
+  '<label>Your private calendar link<input id="feed" readonly value="'+esc(FEED?feedUrl(FEED):'Making your link...')+'" onfocus="this.select()"></label>'+
+  '<div class="row2"><button class="btn p" onclick="copyFeed()">Copy link</button><a class="btn" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/u/0/r/settings/addbyurl">Open Google Calendar</a></div>'+
+  '<ol class="steps"><li>Tap <b>Copy link</b>.</li><li>Tap <b>Open Google Calendar</b>. It opens the <b>From URL</b> page. On a phone, use the browser and choose desktop site if asked.</li><li>Paste the link and tap <b>Add calendar</b>. A calendar called <b>EC Cine shoots</b> appears.</li><li>In the Google Calendar phone app, open Settings, tap <b>EC Cine shoots</b> and turn on <b>Sync</b>.</li></ol>'+
+  '<p class="pct">Google checks the link for changes every few hours, so a new shoot can take a while to appear. Keep this link private: anyone with it can see your shoot schedule, but not your money figures.</p>'+
+  (FEED?'<a class="btn" href="'+esc(feedUrl(FEED).replace(/^https:/,'webcal:'))+'">Add to iPhone or Mac calendar instead</a>':'')+'</div>';
+ if(!FEED)feedToken().then(function(t){if(t){FEED=t;if(tab==='cal'&&!D)render()}});
+ return h;
+}
+function copyFeed(){var e=$('#feed');if(!e||!FEED)return;e.select();try{navigator.clipboard.writeText(e.value).then(function(){toast('Link copied')},function(){document.execCommand('copy');toast('Link copied')})}catch(x){try{document.execCommand('copy');toast('Link copied')}catch(y){}}}
 M=ymd(new Date()).slice(0,7);
 render();
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
