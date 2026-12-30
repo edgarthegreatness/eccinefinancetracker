@@ -405,6 +405,54 @@ header h1{font-family:"Josefin Sans","Century Gothic",sans-serif;padding-top:.08
 .gcal .row2 .btn{margin-top:12px}
 .steps{margin:16px 0 12px;padding-left:22px;font-size:15px;line-height:1.5}
 .steps li{margin-bottom:6px}
+/* ---- ledger ---- */
+:root:not(#_){--in:#2f9e8f;--out:#ff4f21}
+.sw{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:baseline;border-radius:2px}
+.sw.in{background:var(--in)}.sw.out{background:var(--out)}.sw.tr{background:transparent;border:2px solid var(--muted)}
+.led-card{border:1px solid var(--butter);padding:16px;cursor:pointer}
+.led-bal small{display:block;color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.1em}
+.led-bal b{display:block;font:700 34px/1.1 "Josefin Sans",sans-serif;padding-top:.12em}
+.led-io{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 0 12px;font-size:14px;color:var(--muted)}
+.led-io b{color:var(--text)}
+.led-card .btn{margin:0}
+.led-ov{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:6px}
+.led-ov>div{padding:12px 8px 12px 0;min-width:0}
+.led-ov>div+div{padding-left:10px;border-left:1px solid var(--line)}
+.led-ov small{display:block;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.led-ov b{display:block;font:700 19px/1.2 "Josefin Sans",sans-serif;padding-top:.15em;overflow-wrap:anywhere}
+.led-ov .dl{text-transform:none;letter-spacing:0;font-size:11px;margin-top:2px}
+@media(min-width:600px){.led-ov b{font-size:26px}}
+.led-acct tr{cursor:pointer}.led-acct tr.on td{background:rgba(245,229,171,.08)}
+.led-acct tr.tot td{font-weight:700;border-top:2px solid var(--butter)}
+.led-chart-k{display:flex;gap:16px;font-size:13px;color:var(--muted);margin:0 0 6px}
+.led-chart{display:flex;align-items:stretch;gap:6px;height:170px;padding:30px 0 0;border-bottom:1px solid var(--line);margin-bottom:12px}
+.led-chart .lc{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;background:none;border:0;padding:0;color:var(--muted);cursor:pointer;position:relative;font:inherit;min-width:0}
+.led-chart .bars{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:2px}
+.led-chart .bars i{display:block;width:38%;max-width:22px;border-radius:4px 4px 0 0;transition:height .6s cubic-bezier(.2,.8,.2,1)}
+.led-chart .bars i.in{background:var(--in)}.led-chart .bars i.out{background:var(--out)}
+.led-chart .ml{font-size:12px;padding:6px 0 4px}
+.led-chart .lc.cur .ml{color:var(--text);font-weight:700}
+.led-chart .tip{position:absolute;top:-30px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11px;line-height:1.25;background:var(--butter);color:var(--ground);padding:3px 6px;opacity:0;pointer-events:none;z-index:2}
+.led-chart .lc:hover .tip,.led-chart .lc:focus-visible .tip{opacity:1}
+.ins{display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
+.in-i{padding:11px 14px;border-left:4px solid var(--butter);background:rgba(245,229,171,.05);font-size:15px;line-height:1.45}
+.in-i.good{border-left-color:var(--in)}.in-i.bad{border-left-color:var(--out)}.in-i.warn{border-left-style:dashed}
+.hb{display:flex;flex-direction:column;gap:10px;margin-bottom:8px}
+.hb-r{display:grid;grid-template-columns:minmax(90px,30%) 1fr auto;align-items:center;gap:10px;font-size:14px}
+.hb-r .l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb-r .tr{height:12px}
+.hb-r .tr i{display:block;height:100%;border-radius:0 4px 4px 0;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.hb-r .tr i.in{background:var(--in)}.hb-r .tr i.out{background:var(--out)}
+.hb-r b{font-weight:700;white-space:nowrap}.hb-r b small{color:var(--muted);font-weight:400}
+.led-m{margin:18px 0 0;padding-bottom:6px;font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);border-bottom:1px solid var(--line)}
+.led-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.led-row .w{flex:1;min-width:0}
+.led-row .t{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.led-row .s{font-size:13px;color:var(--muted);margin-top:2px}
+.led-row .a{text-align:right;flex:none}
+.led-row .a b{display:block}.led-row.in .a b{color:var(--in)}
+.led-row .a small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.led-note{font-size:13px;color:var(--muted);margin:10px 0 0}
 /* ---- calendar ---- */
 /* ---- EC Cine vs freelance ---- */
 .tags{display:flex;align-items:center;gap:6px;flex:none}
@@ -518,6 +566,7 @@ nav button.shut{display:none}
 <button class="shut" type="button" onclick="navOpen(0)" aria-label="Close menu">&#10005;</button>
 <button data-t="home" onclick="go('home')">Overview</button>
 <button data-t="cal" onclick="go('cal')">Calendar</button>
+<button data-t="led" onclick="go('led')">Ledger</button>
 <button data-t="work" onclick="go('work')">Work</button>
 <button data-t="free" onclick="go('free')">Freelance</button>
 <button data-t="pend" onclick="go('pend')">Pending Dates</button>
@@ -532,7 +581,7 @@ function mig(){S.tomb=S.tomb||{};S.projects.forEach(function(p){if(p.status==='A
 mig();
 function hash(t){var h=5381;for(var i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return String(h)}
 function stamp(list){(list||[]).forEach(function(r){var c={};Object.keys(r).forEach(function(k){if(k!=='_u'&&k!=='_hash')c[k]=r[k]});var h=hash(JSON.stringify(c));if(r._hash!==h){r._hash=h;r._u=Date.now()}})}
-function save(){S.tomb=S.tomb||{};stamp(S.projects);stamp(S.expenses);var ch=JSON.stringify(S.cfg||{});if(S._cfgh!==ch){S._cfgh=ch;S.cfgU=Date.now()}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}schedSync()}
+function save(){S.tomb=S.tomb||{};stamp(S.projects);stamp(S.expenses);stamp(S.ledger||(S.ledger=[]));var ch=JSON.stringify(S.cfg||{});if(S._cfgh!==ch){S._cfgh=ch;S.cfgU=Date.now()}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}schedSync()}
 function $(s){return document.querySelector(s)}
 function uid(){return Math.random().toString(36).slice(2,9)}
 function inM(d){return !M||(d||'').slice(0,M.length)===M}
@@ -568,17 +617,17 @@ function render(){
  document.querySelector('nav button[data-t="pend"]').textContent=pc?'Pending Dates ('+pc+')':'Pending Dates';
  var mb=document.getElementById('menu');if(mb){if(bn+pc)mb.setAttribute('data-n',bn+pc);else mb.removeAttribute('data-n')}
  $('#fab').style.display=(tab==='home'||tab==='cal'||tab==='give'||tab==='pend'||(tab==='work'&&W==='tasks'))?'none':'block';
- $('#fab').textContent=(tab==='work'&&W==='proj')?'+ New project':tab==='free'?'+ New freelance':'+ New expense';
+ $('#fab').textContent=tab==='led'?'+ New entry':(tab==='work'&&W==='proj')?'+ New project':tab==='free'?'+ New freelance':'+ New expense';
  var tn=document.querySelector('nav button[data-t="'+tab+'"]'),tl=$('#tabname');if(tn&&tl)tl.textContent=tn.textContent;
  var mn=$('#main');mn.classList.toggle('anim',ANIM);
- mn.innerHTML=tab==='home'?home():tab==='cal'?calTab():tab==='give'?giveTab():tab==='pend'?pendTab():tab==='free'?frSum()+projList(true):workTab();
+ mn.innerHTML=tab==='home'?home():tab==='cal'?calTab():tab==='led'?ledTab():tab==='give'?giveTab():tab==='pend'?pendTab():tab==='free'?frSum()+projList(true):workTab();
  if(ANIM){countUp();ANIM=false}
- requestAnimationFrame(function(){document.querySelectorAll('.bar i[data-w]').forEach(function(b){b.style.width=b.dataset.w+'%'});document.querySelectorAll('.chart i[data-h]').forEach(function(b){b.style.height=b.dataset.h+'%'})});
+ requestAnimationFrame(function(){document.querySelectorAll('.bar i[data-w],.hb i[data-w]').forEach(function(b){b.style.width=b.dataset.w+'%'});document.querySelectorAll('.chart i[data-h],.led-chart i[data-h]').forEach(function(b){b.style.height=b.dataset.h+'%'})});
  if(Q)filterQ(Q);
 }
 function home(){
  var t=totals();
- var h=greet()+ctrl()+'<div class="hero"><small>Total booked, '+plabel()+' ('+t.n+')</small><b class="num" data-count="'+(t.rev*0.8)+'">'+fmt(t.rev*0.8)+'</b>'+bar(t.rev?t.rec/t.rev:0,'hbar')+'<div class="sub"><span>Received '+fmt(t.rec*0.8)+'</span><span>To collect '+fmt((t.rev-t.rec)*0.8)+'</span></div></div>'+pipeline()+nextUp()+calHome()+chart()+yearBox()+bookedBox()+alloc(t);
+ var h=greet()+ctrl()+'<div class="hero"><small>Total booked, '+plabel()+' ('+t.n+')</small><b class="num" data-count="'+(t.rev*0.8)+'">'+fmt(t.rev*0.8)+'</b>'+bar(t.rev?t.rec/t.rev:0,'hbar')+'<div class="sub"><span>Received '+fmt(t.rec*0.8)+'</span><span>To collect '+fmt((t.rev-t.rec)*0.8)+'</span></div></div>'+pipeline()+ledHome()+nextUp()+calHome()+chart()+yearBox()+bookedBox()+alloc(t);
  h+='<div class="grid">'+
  stp('Tithe given',fmt(t.given)+' of '+fmt(t.tt),t.tt?t.given/t.tt:0)+
  stp('Offering given',fmt(t.offGiven)+' of '+fmt(t.off),t.off?t.offGiven/t.off:0)+
@@ -875,6 +924,7 @@ function periods(){
  function add(d){if(d&&d.length>=7)mset[d.slice(0,7)]=1}
  S.projects.forEach(function(p){if(!availed(p))return;var a=pdays(p);if(a.length)a.forEach(function(x){add(x.d)});else add(p.date)});
  S.expenses.forEach(function(e){if(ec(e))add(e.date)});
+ (S.ledger||[]).forEach(function(e){add(e.date)});
  Object.keys(mset).forEach(function(m){if(m>cm)later[m]=1;else if(m<cm)earlier[m]=1});
  var months=[cm].concat(Object.keys(later).sort(),Object.keys(earlier).sort().reverse());
  if(M&&M.length===7&&months.indexOf(M)<0)months.push(M);
@@ -947,7 +997,7 @@ function mergeStates(a,b){
  var tomb={};[a.tomb,b.tomb].forEach(function(t){Object.keys(t||{}).forEach(function(k){if(!tomb[k]||t[k]>tomb[k])tomb[k]=t[k]})});
  function ml(x,y){var m={};(x||[]).forEach(function(r){m[r.id]=r});(y||[]).forEach(function(r){var o=m[r.id];if(!o||(r._u||0)>(o._u||0))m[r.id]=r});return Object.keys(m).map(function(k){return m[k]}).filter(function(r){return !(tomb[r.id]&&tomb[r.id]>=(r._u||0))})}
  var useB=(b.cfgU||0)>(a.cfgU||0);
- return {projects:ml(a.projects,b.projects),expenses:ml(a.expenses,b.expenses),tomb:tomb,cfg:useB?(b.cfg||{}):(a.cfg||{}),cfgU:Math.max(a.cfgU||0,b.cfgU||0)};
+ return {projects:ml(a.projects,b.projects),expenses:ml(a.expenses,b.expenses),ledger:ml(a.ledger,b.ledger),tomb:tomb,cfg:useB?(b.cfg||{}):(a.cfg||{}),cfgU:Math.max(a.cfgU||0,b.cfgU||0)};
 }
 function syncKey(){try{return localStorage.getItem(SKEY)||''}catch(e){return ''}}
 function setKey(v){try{localStorage.setItem(SKEY,v.trim())}catch(e){}FEED=''}
@@ -960,13 +1010,13 @@ async function syncNow(manual){
  if(SYNCING){AGAIN=true;return}
  SYNCING=true;setSS('Syncing...');
  try{
-  var payload={projects:S.projects,expenses:S.expenses,tomb:S.tomb||{},cfg:S.cfg||{},cfgU:S.cfgU||0};
+  var payload={projects:S.projects,expenses:S.expenses,ledger:S.ledger||[],tomb:S.tomb||{},cfg:S.cfg||{},cfgU:S.cfgU||0};
   var res=await fetch('/api/sync',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify(payload)});
   if(res.status===401){setSS('Wrong sync key.');SYNCING=false;return}
   if(!res.ok)throw new Error('HTTP '+res.status);
   var remote=await res.json();
   var m=mergeStates(S,remote);
-  S.projects=m.projects;S.expenses=m.expenses;S.tomb=m.tomb;S.cfg=m.cfg;S.cfgU=m.cfgU;
+  S.projects=m.projects;S.expenses=m.expenses;S.ledger=m.ledger;S.tomb=m.tomb;S.cfg=m.cfg;S.cfgU=m.cfgU;
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
   setSS('Synced '+new Date().toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'}));
   if(!D)render();
@@ -1011,7 +1061,7 @@ function expList(){
 
 function openSheet(h){armed='';$('#panel').innerHTML=h;$('#panel').scrollTop=0;$('#sheet').classList.add('open');document.body.style.overflow='hidden'}
 function closeSheet(){$('#sheet').classList.remove('open');document.body.style.overflow='';D=null}
-function add(){tab==='free'?newProj(true):(tab==='work'&&W==='proj')?newProj(false):newExp()}
+function add(){tab==='led'?newLed():tab==='free'?newProj(true):(tab==='work'&&W==='proj')?newProj(false):newExp()}
 
 function newProj(f){D={f:!!f,id:uid(),client:'',title:'',date:today(),quote:0,received:0,status:'Quoted',depst:'Pending',tithe:false,items:[{name:'',cost:0}]};isNew=true;kind='p';projSheet()}
 function editProj(id){D=JSON.parse(JSON.stringify(S.projects.filter(function(p){return p.id===id})[0]));isNew=false;kind='p';projSheet()}
@@ -1084,6 +1134,7 @@ function expSheet(){
  '<label>Amount (₱)<input type="number" inputmode="decimal" value="'+(D.amt||'')+'" oninput="D.amt=+this.value"></label>'+
  '<label>Date<input type="date" value="'+D.date+'" oninput="D.date=this.value" onchange="D.date=this.value"></label>'+
  '<label>Category<select onchange="D.cat=this.value">'+CATS.map(function(c){return '<option'+(D.cat===c?' selected':'')+'>'+c+'</option>'}).join('')+'</select></label>'+
+ '<label>Paid from<select onchange="D.acct=this.value"><option value="">Not set</option>'+ACCTS.map(function(c){return '<option'+(D.acct===c?' selected':'')+'>'+c+'</option>'}).join('')+'</select></label>'+
  '<label>Linked project (optional; freelance projects use freelance capital)<select onchange="D.pid=this.value"><option value="">General business expense</option>'+S.projects.map(function(p){return '<option value="'+p.id+'"'+(D.pid===p.id?' selected':'')+'>'+esc(p.client||'Unnamed')+(p.title?' – '+esc(p.title):'')+(p.f?' (freelance)':'')+'</option>'}).join('')+'</select></label>'+
  '<button class="btn p" onclick="saveExp()">Save expense</button>'+(isNew?'':'<button class="btn d" id="de" onclick="delExp()">Delete expense</button>')+'<button class="btn" onclick="closeSheet()">Cancel</button>');
 }
@@ -1312,6 +1363,179 @@ function gcalBox(){
  return h;
 }
 function copyFeed(){var e=$('#feed');if(!e||!FEED)return;e.select();try{navigator.clipboard.writeText(e.value).then(function(){toast('Link copied')},function(){document.execCommand('copy');toast('Link copied')})}catch(x){try{document.execCommand('copy');toast('Link copied')}catch(y){}}}
+/* ---- Ledger: every peso in and out, with balances per account ---- */
+var ACCTS=['Cash','GCash','Maya','Bank','Other'];
+var INC=['Client payment','Deposit','Other income','Opening balance'];
+var OUTP=['Owner pay','Tithe','Offering','Savings','Loan payment','Personal'];
+var LF='',LA='',LQ='';
+function ledL(){return S.ledger||(S.ledger=[])}
+function bizOf(pid,fb){var p=S.projects.filter(function(x){return x.id===pid})[0];return p?bizKey(p):(fb||'ec')}
+function projOf(id){return S.projects.filter(function(x){return x.id===id})[0]}
+function pName(p){return p?(p.company||p.client||'Project')+(p.title?' · '+p.title:''):''}
+// one list of rows from ledger entries and expenses
+function ledRows(){
+ var o=[];
+ ledL().forEach(function(e){o.push({id:e.id,src:'l',date:e.date||'',ty:e.ty,amt:+e.amt||0,cat:e.cat||'',acct:e.acct||'Not set',to:e.to||'',biz:e.pid?bizOf(e.pid,e.biz):(e.biz||'ec'),pid:e.pid||'',desc:e.desc||'',_u:e._u||0})});
+ S.expenses.forEach(function(e){o.push({id:e.id,src:'e',date:e.date||'',ty:'out',amt:+e.amt||0,cat:e.cat||'Other',acct:e.acct||'Not set',to:'',biz:e.pid?bizOf(e.pid,e.biz):(e.biz||'ec'),pid:e.pid||'',desc:e.desc||'',biz_exp:1,_u:e._u||0})});
+ return o.sort(function(a,b){return a.date.localeCompare(b.date)||(a._u-b._u)});
+}
+function signed(r,acct){if(r.ty==='in')return (!acct||r.acct===acct)?r.amt:0;if(r.ty==='out')return (!acct||r.acct===acct)?-r.amt:0;
+ if(!acct)return 0;return (r.to===acct?r.amt:0)-(r.acct===acct?r.amt:0)}
+function balances(upTo){var b={};ledRows().forEach(function(r){if(upTo&&r.date>upTo)return;
+ if(r.ty==='in')b[r.acct]=(b[r.acct]||0)+r.amt;else if(r.ty==='out')b[r.acct]=(b[r.acct]||0)-r.amt;else{b[r.acct]=(b[r.acct]||0)-r.amt;b[r.to]=(b[r.to]||0)+r.amt}});return b}
+function flow(rows){var i=0,o=0;rows.forEach(function(r){if(r.ty==='in'&&r.cat!=='Opening balance')i+=r.amt;else if(r.ty==='out')o+=r.amt});return {i:i,o:o,n:i-o}}
+function inPer(r,m){return !m||r.date.slice(0,m.length)===m}
+function prevPer(m){if(!m)return '';if(m.length===4)return String(+m-1);return shiftM(m,-1)}
+function monthsBack(n){var now=new Date(),a=[];for(var i=n-1;i>=0;i--)a.push(ymd(new Date(now.getFullYear(),now.getMonth()-i,1)).slice(0,7));return a}
+// payments already counted on projects but not yet in the ledger
+function unlogged(){return S.projects.filter(function(p){var rec=+p.received||0;if(rec<=0)return false;var got=sum(ledL().filter(function(e){return e.pid===p.id&&e.ty==='in'}),function(e){return e.amt});return rec-got>0.5}).map(function(p){var got=sum(ledL().filter(function(e){return e.pid===p.id&&e.ty==='in'}),function(e){return e.amt});return {p:p,amt:(+p.received||0)-got}})}
+function addPast(id){var x=unlogged().filter(function(u){return u.p.id===id})[0];if(!x)return;var p=x.p;
+ ledL().push({id:uid(),date:p.depdate||p.date||today(),ty:'in',amt:x.amt,cat:(p.dep&&x.amt<=+p.dep)?'Deposit':'Client payment',acct:'Not set',pid:p.id,biz:bizKey(p),desc:'Recorded on the project before the ledger'});
+ save();render();toast('Added '+fmt(x.amt)+' from '+pName(p))}
+function addAllPast(){var L=unlogged();L.forEach(function(x){addPast(x.p.id)});toast(L.length+' payments added to the ledger')}
+
+function ledHome(){
+ var b=balances(),tot=sum(Object.keys(b),function(k){return b[k]}),cm=ymd(new Date()).slice(0,7),f=flow(ledRows().filter(function(r){return inPer(r,cm)}));
+ if(!ledRows().length&&!unlogged().length)return '';
+ return '<h3>Ledger</h3><div class="led-card" onclick="go(\'led\')"><div class="led-bal"><small>Money on hand</small><b class="num'+(tot<0?' bad':'')+'">'+fmt(tot)+'</b></div><div class="led-io"><span><i class="sw in"></i>In this month <b class="num">'+fmt(f.i)+'</b></span><span><i class="sw out"></i>Out this month <b class="num">'+fmt(f.o)+'</b></span></div><button type="button" class="btn">Open ledger</button></div>';
+}
+
+function ledTab(){
+ var rows=ledRows(),per=rows.filter(function(r){return inPer(r,M)}),f=flow(per),pf=M?flow(rows.filter(function(r){return inPer(r,prevPer(M))})):null;
+ var h=ctrl2()+'<h3>Ledger</h3>';
+ var U=unlogged();
+ if(U.length)h+='<div class="clashbox"><b>'+U.length+' project payment'+(U.length===1?' is':'s are')+' not in the ledger yet</b><p>These amounts are marked received on the project. Add them so your balance is complete.</p>'+U.map(function(x){return '<div class="badrow"><div><div class="t">'+esc(pName(x.p))+'</div><div class="s">'+fmt(x.amt)+' received'+(x.p.depdate?' · deposit '+esc(dlabel(x.p.depdate)):'')+'</div></div><button type="button" class="btn" onclick="addPast(\''+x.p.id+'\')">Add</button></div>'}).join('')+(U.length>1?'<button type="button" class="btn p" onclick="addAllPast()">Add all '+U.length+'</button>':'')+'</div>';
+ // overview
+ function dlt(a,b){if(!pf||!b)return '';var d=Math.round((a-b)/b*100);return '<small class="dl">'+(d>=0?'▲ ':'▼ ')+Math.abs(d)+'% vs '+esc(M.length===4?prevPer(M):mlabel(prevPer(M)))+'</small>'}
+ h+='<div class="led-ov"><div><small><i class="sw in"></i>Money in</small><b class="num">'+fmt(f.i)+'</b>'+dlt(f.i,pf&&pf.i)+'</div><div><small><i class="sw out"></i>Money out</small><b class="num">'+fmt(f.o)+'</b>'+dlt(f.o,pf&&pf.o)+'</div><div><small>Net</small><b class="num '+(f.n<0?'bad':'good')+'">'+(f.n>0?'+':'')+fmt(f.n)+'</b></div></div>';
+ var b=balances(),ks=Object.keys(b).filter(function(k){return Math.abs(b[k])>0.004}).sort(function(x,y){return b[y]-b[x]}),tot=sum(ks,function(k){return b[k]});
+ h+='<h3>Balances now</h3><table class="tbl num led-acct">'+(ks.length?ks.map(function(k){return '<tr onclick="LA=(LA===\''+k+'\'?\'\':\''+k+'\');render()" class="'+(LA===k?'on':'')+'"><td>'+esc(k)+'</td><td class="'+(b[k]<0?'bad':'')+'">'+fmt(b[k])+'</td></tr>'}).join('')+'<tr class="tot"><td>Total</td><td class="'+(tot<0?'bad':'')+'">'+fmt(tot)+'</td></tr>':'<tr><td>No entries yet</td><td></td></tr>')+'</table>';
+ h+=insights(rows,per,f,pf);
+ // list
+ var fl='<div class="fchips">'+[['','All'],['in','Money in'],['out','Money out'],['tr','Transfers']].map(function(x){return '<button type="button" class="'+(LF===x[0]?'on':'')+'" onclick="LF=\''+x[0]+'\';render()">'+x[1]+'</button>'}).join('')+'</div>';
+ var run={},shown=[];var runAll=0;
+ rows.forEach(function(r){runAll+=LA?signed(r,LA):signed(r);r.run=runAll;if(!inPer(r,M))return;if(LF&&r.ty!==LF)return;if(LA&&r.acct!==LA&&r.to!==LA)return;shown.push(r)});
+ h+='<div class="cal-list-h"><b>Entries'+(LA?' · '+esc(LA):'')+' ('+shown.length+')</b><button type="button" class="cal-today" onclick="ledCsv()">Export CSV</button></div>'+fl;
+ if(!shown.length)return h+'<div class="empty">'+(rows.length?'No entries match.':'No entries yet.<br>Tap <b>+ New entry</b> to log money in, money out or a transfer.')+'</div>';
+ var lastM='';
+ shown.slice().reverse().forEach(function(r){var mk=r.date.slice(0,7);if(mk!==lastM){h+='<div class="led-m">'+esc(mk?mlabel(mk):'No date')+'</div>';lastM=mk}h+=ledRow(r)});
+ return h;
+}
+function ledRow(r){
+ var p=projOf(r.pid),amt=r.ty==='in'?'+'+fmt(r.amt):r.ty==='out'?'−'+fmt(r.amt):fmt(r.amt);
+ var what=r.desc||(p?pName(p):r.cat);
+ var sub=[dlabel(r.date),r.ty==='tr'?esc(r.acct)+' → '+esc(r.to):esc(r.cat)+' · '+esc(r.acct)].concat(p&&r.desc?[esc(pName(p))]:[]).join(' · ');
+ return '<div class="led-row '+r.ty+'" onclick="editLed(\''+r.src+'\',\''+r.id+'\')"><i class="sw '+r.ty+'"></i><div class="w"><div class="t">'+esc(what)+'</div><div class="s">'+(r.ty!=='tr'?bizTag({f:r.biz==='fr',biz:r.biz==='cl'?'CineLikha Films':'EC Cine'}):'')+sub+(r.biz_exp?' · business expense':'')+'</div></div><div class="a"><b class="num">'+amt+'</b><small class="num">Bal '+fmt(r.run)+'</small></div></div>';
+}
+
+function insights(rows,per,f,pf){
+ var h='<h3>Insights</h3>',L=[];
+ // 6-month in/out chart
+ var ms=monthsBack(6),dat=ms.map(function(m){return flow(rows.filter(function(r){return inPer(r,m)}))});
+ var mx=Math.max.apply(null,dat.map(function(d){return Math.max(d.i,d.o)}).concat([1]));
+ var any=dat.some(function(d){return d.i||d.o});
+ if(any){
+  h+='<div class="led-chart-k"><span><i class="sw in"></i>Money in</span><span><i class="sw out"></i>Money out</span></div><div class="led-chart" role="img" aria-label="Money in and out for the last six months">'+ms.map(function(m,i){var d=dat[i];
+   return '<button type="button" class="lc'+(M===m?' cur':'')+'" onclick="M=\''+m+'\';render()" title="'+esc(mlabel(m)+': in '+fmt(d.i)+', out '+fmt(d.o)+', net '+fmt(d.n))+'"><span class="tip num">In '+fmt(d.i).replace(/\.00$/,'')+'<br>Out '+fmt(d.o).replace(/\.00$/,'')+'</span><span class="bars"><i class="in" data-h="'+Math.round(d.i/mx*100)+'" style="height:0"></i><i class="out" data-h="'+Math.round(d.o/mx*100)+'" style="height:0"></i></span><span class="ml">'+new Date(+m.slice(0,4),+m.slice(5)-1,1).toLocaleString('en-PH',{month:'short'})+'</span></button>'}).join('')+'</div>';
+  h+=det('ledt','Show as a table','<table class="tbl num"><tr style="color:var(--muted)"><td>Month</td><td>In</td><td>Out</td><td>Net</td></tr>'+ms.map(function(m,i){var d=dat[i];return '<tr><td>'+esc(mlabel(m))+'</td><td>'+fmt(d.i)+'</td><td>'+fmt(d.o)+'</td><td class="'+(d.n<0?'bad':'')+'">'+fmt(d.n)+'</td></tr>'}).join('')+'</table>');
+ }
+ // generated observations
+ var pl=M?(M.length===4?M:mlabel(M)):'all time';
+ if(f.i||f.o){
+  if(f.n<0)L.push(['bad','You spent '+fmt(-f.n)+' more than came in ('+pl+').']);
+  else if(f.i)L.push(['good','You kept '+Math.round(f.n/f.i*100)+'% of what came in ('+fmt(f.n)+', '+pl+').']);
+ }
+ if(pf&&pf.o&&f.o){var d=Math.round((f.o-pf.o)/pf.o*100);if(Math.abs(d)>=15)L.push([d>0?'warn':'good','Spending is '+(d>0?'up ':'down ')+Math.abs(d)+'% from '+(M.length===4?prevPer(M):mlabel(prevPer(M)))+'.'])}
+ // runway from the last 3 full months of spending
+ var l3=monthsBack(4).slice(0,3),avgO=sum(l3,function(m){return flow(rows.filter(function(r){return inPer(r,m)})).o})/3,bal=sum(Object.keys(balances()),function(k){return balances()[k]});
+ if(avgO>0&&bal>0)L.push(['', 'At your average spending of '+fmt(avgO)+' a month (last 3 months), money on hand lasts about '+(bal/avgO>=24?'2 years or more':(Math.round(bal/avgO*10)/10)+' months')+'.']);
+ // to collect
+ var owe=sum(S.projects.filter(function(p){return availed(p)}),function(p){return Math.max(0,(+p.quote||0)-(+p.received||0))});
+ if(owe>0)L.push(['', fmt(owe)+' is still to be collected from booked projects.']);
+ // largest spending category vs previous
+ var cat={},pcat={};per.forEach(function(r){if(r.ty==='out')cat[r.cat]=(cat[r.cat]||0)+r.amt});
+ var ck=Object.keys(cat).sort(function(a,b){return cat[b]-cat[a]});
+ if(ck.length&&f.o)L.push(['', 'Biggest spending: '+ck[0]+', '+fmt(cat[ck[0]])+' ('+Math.round(cat[ck[0]]/f.o*100)+'% of money out).']);
+ // income by business
+ var bz={ec:0,cl:0,fr:0};per.forEach(function(r){if(r.ty==='in'&&r.cat!=='Opening balance')bz[r.biz]=(bz[r.biz]||0)+r.amt});
+ var bt=bz.ec+bz.cl+bz.fr;
+ if(bt){var top=['ec','cl','fr'].sort(function(a,b){return bz[b]-bz[a]})[0];L.push(['',{ec:'EC Cine',cl:'CineLikha Films',fr:'Freelance'}[top]+' brought in the most: '+Math.round(bz[top]/bt*100)+'% of income.'])}
+ var ns=rows.filter(function(r){return r.acct==='Not set'&&inPer(r,M)}).length;
+ if(ns)L.push(['warn',ns+' entr'+(ns===1?'y has':'ies have')+' no account. Set one so balances per account are right.']);
+ h+=L.length?'<div class="ins">'+L.map(function(x){return '<div class="in-i '+x[0]+'">'+esc(x[1])+'</div>'}).join('')+'</div>':'<p style="color:var(--muted);font-size:14px">Insights appear once you log some entries.</p>';
+ // breakdowns
+ function bars(title,obj,cls){var ks=Object.keys(obj).filter(function(k){return obj[k]>0}).sort(function(a,b){return obj[b]-obj[a]});if(!ks.length)return '';var m=obj[ks[0]],t=sum(ks,function(k){return obj[k]});
+  return '<h3>'+title+'</h3><div class="hb">'+ks.map(function(k){return '<div class="hb-r" title="'+esc(k+': '+fmt(obj[k]))+'"><span class="l">'+esc(k)+'</span><span class="tr"><i class="'+cls+'" data-w="'+Math.max(2,Math.round(obj[k]/m*100))+'" style="width:0"></i></span><b class="num">'+fmt(obj[k])+'<small> '+Math.round(obj[k]/t*100)+'%</small></b></div>'}).join('')+'</div>'}
+ var src={};per.forEach(function(r){if(r.ty==='in'&&r.cat!=='Opening balance'){var k={ec:'EC Cine',cl:'CineLikha Films',fr:'Freelance'}[r.biz];src[k]=(src[k]||0)+r.amt}});
+ h+=bars('Where money came from',src,'in')+bars('Where money went',cat,'out');
+ return h;
+}
+
+function ledCsv(){
+ var rows=ledRows().filter(function(r){return inPer(r,M)});
+ var q=function(v){v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+ var out=[['Date','Type','Category','Account','To account','Business','Project','Description','Amount']].concat(rows.map(function(r){var p=projOf(r.pid);return [r.date,{in:'Money in',out:'Money out',tr:'Transfer'}[r.ty],r.cat,r.acct,r.to,{ec:'EC Cine',cl:'CineLikha Films',fr:'Freelance'}[r.biz],pName(p),r.desc,(r.ty==='out'?-r.amt:r.amt).toFixed(2)]})).map(function(a){return a.map(q).join(',')}).join('\n');
+ var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+out],{type:'text/csv'}));a.download='ec-ledger-'+(M||'all')+'.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);toast('Ledger exported');
+}
+
+/* ---- entry form ---- */
+var LO=null;
+function newLed(){D={id:uid(),date:today(),ty:'in',amt:0,cat:'Client payment',acct:'Cash',to:'GCash',biz:'ec',pid:'',desc:''};LO=null;isNew=true;kind='l';ledSheet()}
+function editLed(src,id){
+ var r=(src==='e'?S.expenses:ledL()).filter(function(x){return x.id===id})[0];if(!r)return;
+ D=JSON.parse(JSON.stringify(r));if(src==='e'){D.ty='out';D.acct=D.acct||'Not set'}D.src=src;LO=JSON.parse(JSON.stringify(D));isNew=false;kind='l';ledSheet()}
+function ledSheet(){
+ var ty=D.ty,cats=ty==='in'?INC:CATS.concat(OUTP);if(ty!=='tr'&&cats.indexOf(D.cat)<0)D.cat=cats[0];
+ var acs=ACCTS.concat(D.acct&&ACCTS.indexOf(D.acct)<0?[D.acct]:[]);
+ function sel(v,list,on){return '<select onchange="'+on+'">'+list.map(function(a){return '<option'+(v===a?' selected':'')+'>'+esc(a)+'</option>'}).join('')+'</select>'}
+ var catSel=ty==='in'?sel(D.cat,INC,'D.cat=this.value;ledSheet()'):'<select onchange="D.cat=this.value;ledSheet()"><optgroup label="Business expense (paid from capital)">'+CATS.map(function(c){return '<option'+(D.cat===c?' selected':'')+'>'+c+'</option>'}).join('')+'</optgroup><optgroup label="Not a business expense">'+OUTP.map(function(c){return '<option'+(D.cat===c?' selected':'')+'>'+c+'</option>'}).join('')+'</optgroup></select>';
+ var showProj=ty!=='tr'&&D.cat!=='Opening balance';
+ var projSel='<select onchange="D.pid=this.value;ledSheet()"><option value="">'+(ty==='in'?'No project':'General, not for one project')+'</option>'+S.projects.slice().sort(function(a,b){return (b.date||'').localeCompare(a.date||'')}).map(function(p){return '<option value="'+p.id+'"'+(D.pid===p.id?' selected':'')+'>'+esc(pName(p))+' ('+bizName(p)+')</option>'}).join('')+'</select>';
+ var p=projOf(D.pid);
+ var note='';
+ if(ty==='in'&&p&&(D.cat==='Client payment'||D.cat==='Deposit'))note='This also adds to the amount received on the project'+(D.cat==='Deposit'?' and marks its deposit received':'')+'.';
+ if(ty==='out'&&p&&(D.cat==='Tithe'||D.cat==='Offering'))note='This also ticks '+D.cat.toLowerCase()+' as given for the project.';
+ if(ty==='out'&&CATS.indexOf(D.cat)>=0)note='Saved as a business expense too, so it comes out of business capital.';
+ openSheet('<h2>'+(isNew?'New ledger entry':'Edit ledger entry')+'</h2>'+
+ '<div class="seg">'+[['in','Money in'],['out','Money out'],['tr','Transfer']].map(function(x){return '<button type="button" class="'+(ty===x[0]?'on':'')+'" onclick="D.ty=\''+x[0]+'\';ledSheet()">'+x[1]+'</button>'}).join('')+'</div>'+
+ '<label>Amount (₱)<input id="lamt" type="number" inputmode="decimal" value="'+(D.amt||'')+'" oninput="D.amt=+this.value"></label>'+
+ '<label>Date<input type="date" value="'+esc(D.date)+'" oninput="D.date=this.value" onchange="D.date=this.value"></label>'+
+ (ty==='tr'?'<div class="row2"><label>From'+sel(D.acct,acs,'D.acct=this.value')+'</label><label>To'+sel(D.to||'Bank',ACCTS,'D.to=this.value')+'</label></div>':
+  '<label>Category'+catSel+'</label><label>Account'+sel(D.acct,acs,'D.acct=this.value')+'</label>'+
+  (showProj?'<label>Project (optional)'+projSel+'</label>':'')+
+  (!p?'<label>Business<select onchange="D.biz=this.value"><option value="ec"'+(D.biz!=='cl'&&D.biz!=='fr'?' selected':'')+'>EC Cine</option><option value="cl"'+(D.biz==='cl'?' selected':'')+'>CineLikha Films</option><option value="fr"'+(D.biz==='fr'?' selected':'')+'>Freelance</option></select></label>':''))+
+ '<label>Note<input value="'+esc(D.desc)+'" placeholder="e.g. Balance from client, gas for shoot" oninput="D.desc=this.value"></label>'+
+ (note?'<p class="led-note">'+esc(note)+'</p>':'')+
+ '<button class="btn p" onclick="saveLed()">Save entry</button>'+(isNew?'':'<button class="btn d" id="dl" onclick="delLed()">Delete entry</button>')+'<button class="btn" onclick="closeSheet()">Cancel</button>');
+}
+function payAdj(o,n){ // keep each project's "received" in step with its ledger payments
+ function isPay(x){return x&&x.ty==='in'&&x.pid&&(x.cat==='Client payment'||x.cat==='Deposit')}
+ if(isPay(o)){var a=projOf(o.pid);if(a)a.received=Math.max(0,(+a.received||0)-(+o.amt||0))}
+ if(isPay(n)){var b=projOf(n.pid);if(b){b.received=(+b.received||0)+(+n.amt||0);if(n.cat==='Deposit'){b.depst='Received';if(!b.depdate)b.depdate=n.date;if(!b.dep)b.dep=n.amt}fixSt(b)}}
+}
+function saveLed(){
+ if(!(+D.amt>0)){toast('Enter an amount');var e=$('#lamt');if(e)e.focus();return}
+ if(D.ty==='tr'&&D.acct===D.to){toast('Pick two different accounts');return}
+ var n=JSON.parse(JSON.stringify(D));delete n.src;n.amt=+n.amt;
+ var asExp=n.ty==='out'&&CATS.indexOf(n.cat)>=0;
+ if(n.ty==='tr'){n.pid='';n.cat='Transfer'}else delete n.to;
+ if(n.cat==='Opening balance')n.pid='';
+ if(n.pid)n.biz=bizOf(n.pid);
+ // remove the old copy if the entry moved between the expense list and the ledger list
+ if(LO){var wasExp=LO.src==='e';if(wasExp!==asExp){var L=wasExp?S.expenses:ledL();var i=L.findIndex(function(x){return x.id===LO.id});if(i>=0)L.splice(i,1);S.tomb=S.tomb||{};S.tomb[LO.id]=Date.now();n.id=uid()}}
+ payAdj(LO&&LO.src!=='e'?LO:null,asExp?null:n);
+ if(n.ty==='out'&&n.pid&&(n.cat==='Tithe'||n.cat==='Offering')){var p=projOf(n.pid);if(p)p[n.cat==='Tithe'?'tithe':'offering']=true}
+ if(asExp){var e={id:n.id,date:n.date,desc:n.desc,cat:n.cat,amt:n.amt,pid:n.pid,acct:n.acct,biz:n.biz};var j=S.expenses.findIndex(function(x){return x.id===n.id});if(j<0)S.expenses.push(e);else S.expenses[j]=Object.assign(S.expenses[j],e)}
+ else{var k=ledL().findIndex(function(x){return x.id===n.id});if(k<0)ledL().push(n);else ledL()[k]=Object.assign(ledL()[k],n)}
+ var a=n.amt,nw=isNew;save();closeSheet();render();toast((nw?'Entry added: ':'Entry saved: ')+fmt(a));
+}
+function delLed(){
+ if(armed!=='l'){armed='l';$('#dl').textContent='Tap again to delete this entry';return}
+ armed='';var src=LO.src,L=src==='e'?S.expenses:ledL(),i=L.findIndex(function(x){return x.id===LO.id});if(i<0)return closeSheet();
+ var gone=L.splice(i,1)[0];if(src!=='e')payAdj(gone,null);S.tomb=S.tomb||{};S.tomb[gone.id]=Date.now();save();closeSheet();render();
+ toast('Entry deleted',function(){gone._u=Date.now()+1;delete S.tomb[gone.id];L.push(gone);if(src!=='e')payAdj(null,gone);save();render();toast('Entry restored')});
+}
+
 M=ymd(new Date()).slice(0,7);
 render();
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}

@@ -1,4 +1,4 @@
-// Merges two copies of the data. For each project or expense the newest edit wins.
+// Merges two copies of the data. For each project, expense or ledger entry the newest edit wins.
 // A delete is kept as a "tombstone" so it reaches your other devices too.
 export function mergeStates(a, b) {
   const tomb = {};
@@ -24,6 +24,7 @@ export function mergeStates(a, b) {
   return {
     projects: mergeList(a.projects, b.projects),
     expenses: mergeList(a.expenses, b.expenses),
+    ledger: mergeList(a.ledger, b.ledger),
     tomb,
     cfg: useB ? b.cfg || {} : a.cfg || {},
     cfgU: Math.max(a.cfgU || 0, b.cfgU || 0),

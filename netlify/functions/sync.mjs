@@ -13,7 +13,7 @@ const json = (obj, status = 200) =>
 const digest = (s) => createHash("sha256").update(String(s)).digest();
 const sameKey = (a, b) => timingSafeEqual(digest(a), digest(b));
 
-const empty = () => ({ projects: [], expenses: [], tomb: {}, cfg: {}, cfgU: 0 });
+const empty = () => ({ projects: [], expenses: [], ledger: [], tomb: {}, cfg: {}, cfgU: 0 });
 
 function clean(body) {
   if (!body || typeof body !== "object") return null;
@@ -21,6 +21,7 @@ function clean(body) {
   return {
     projects: list(body.projects),
     expenses: list(body.expenses),
+    ledger: list(body.ledger),
     tomb: body.tomb && typeof body.tomb === "object" ? body.tomb : {},
     cfg: body.cfg && typeof body.cfg === "object" ? body.cfg : {},
     cfgU: Number(body.cfgU) || 0,
