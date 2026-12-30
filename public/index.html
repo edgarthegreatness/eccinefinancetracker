@@ -423,6 +423,9 @@ header h1{font-family:"Josefin Sans","Century Gothic",sans-serif;padding-top:.08
 .led-ov .dl{text-transform:none;letter-spacing:0;font-size:11px;margin-top:2px}
 @media(min-width:600px){.led-ov b{font-size:26px}}
 .led-acct tr{cursor:pointer}.led-acct tr.on td{background:rgba(245,229,171,.08)}
+.led-acct tr.gh td{font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:12px;color:var(--muted);background:rgba(245,229,171,.04);cursor:default}
+.led-acct tr.sub td:first-child{padding-left:26px}
+.addacct{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.addacct input{flex:1 1 100%}.addacct .btn{flex:1;margin:0}
 .led-acct tr.tot td{font-weight:700;border-top:2px solid var(--butter)}
 .led-chart-k{display:flex;gap:16px;font-size:13px;color:var(--muted);margin:0 0 6px}
 .led-chart{display:flex;align-items:stretch;gap:6px;height:170px;padding:30px 0 0;border-bottom:1px solid var(--line);margin-bottom:12px}
@@ -1060,7 +1063,7 @@ function expList(){
 }
 
 function openSheet(h){armed='';$('#panel').innerHTML=h;$('#panel').scrollTop=0;$('#sheet').classList.add('open');document.body.style.overflow='hidden'}
-function closeSheet(){$('#sheet').classList.remove('open');document.body.style.overflow='';D=null}
+function closeSheet(){ADDG='';$('#sheet').classList.remove('open');document.body.style.overflow='';D=null}
 function add(){tab==='led'?newLed():tab==='free'?newProj(true):(tab==='work'&&W==='proj')?newProj(false):newExp()}
 
 function newProj(f){D={f:!!f,id:uid(),client:'',title:'',date:today(),quote:0,received:0,status:'Quoted',depst:'Pending',tithe:false,items:[{name:'',cost:0}]};isNew=true;kind='p';projSheet()}
@@ -1134,7 +1137,7 @@ function expSheet(){
  '<label>Amount (₱)<input type="number" inputmode="decimal" value="'+(D.amt||'')+'" oninput="D.amt=+this.value"></label>'+
  '<label>Date<input type="date" value="'+D.date+'" oninput="D.date=this.value" onchange="D.date=this.value"></label>'+
  '<label>Category<select onchange="D.cat=this.value">'+CATS.map(function(c){return '<option'+(D.cat===c?' selected':'')+'>'+c+'</option>'}).join('')+'</select></label>'+
- '<label>Paid from<select onchange="D.acct=this.value"><option value="">Not set</option>'+ACCTS.map(function(c){return '<option'+(D.acct===c?' selected':'')+'>'+c+'</option>'}).join('')+'</select></label>'+
+ '<label>Paid from'+acctSel('acct')+'</label>'+
  '<label>Linked project (optional; freelance projects use freelance capital)<select onchange="D.pid=this.value"><option value="">General business expense</option>'+S.projects.map(function(p){return '<option value="'+p.id+'"'+(D.pid===p.id?' selected':'')+'>'+esc(p.client||'Unnamed')+(p.title?' – '+esc(p.title):'')+(p.f?' (freelance)':'')+'</option>'}).join('')+'</select></label>'+
  '<button class="btn p" onclick="saveExp()">Save expense</button>'+(isNew?'':'<button class="btn d" id="de" onclick="delExp()">Delete expense</button>')+'<button class="btn" onclick="closeSheet()">Cancel</button>');
 }
@@ -1364,7 +1367,29 @@ function gcalBox(){
 }
 function copyFeed(){var e=$('#feed');if(!e||!FEED)return;e.select();try{navigator.clipboard.writeText(e.value).then(function(){toast('Link copied')},function(){document.execCommand('copy');toast('Link copied')})}catch(x){try{document.execCommand('copy');toast('Link copied')}catch(y){}}}
 /* ---- Ledger: every peso in and out, with balances per account ---- */
-var ACCTS=['Cash','GCash','Maya','Bank','Other'];
+var AG=[['cash','Cash',['Cash']],['ew','E-wallet',['GCash','Maya','Vybe']],['bank','Bank transfer',['BPI','BDO','RCBC','Unionbank','Chinabank']],['mt','Money transfer',['Palawan Pawnshop','M Lhuillier','LBC']]];
+var ADDG='',ADDF='';
+function acctsOf(g){var x=AG.filter(function(a){return a[0]===g})[0];var c=((S.cfg||{}).accts||{})[g]||[];return x[2].concat(c.filter(function(n){return x[2].indexOf(n)<0}))}
+function acctGrp(n){for(var i=0;i<AG.length;i++)if(acctsOf(AG[i][0]).indexOf(n)>=0)return AG[i];return null}
+function acctLabel(n){if(!n||n==='Not set')return 'Not set';var g=acctGrp(n);return g&&g[0]!=='cash'?g[1]+' · '+n:n}
+// grouped account picker with an "Add" option under each label
+function acctSel(f){
+ var v=D[f]||'',known=!!acctGrp(v);
+ var h='<select onchange="if(this.value.indexOf(\'__add_\')===0){ADDG=this.value.slice(6);ADDF=\''+f+'\';reSheet()}else{D.'+f+'=this.value;ADDG=\'\'}">';
+ if(f==='acct')h+='<option value="Not set"'+(!v||v==='Not set'?' selected':'')+'>Not set</option>';
+ if(v&&v!=='Not set'&&!known)h+='<option selected>'+esc(v)+'</option>';
+ AG.forEach(function(g){h+='<optgroup label="'+g[1]+'">'+acctsOf(g[0]).map(function(n){return '<option value="'+esc(n)+'"'+(v===n&&!(ADDG&&ADDF===f)?' selected':'')+'>'+esc(n)+'</option>'}).join('')+(g[0]!=='cash'?'<option value="__add_'+g[0]+'"'+(ADDG===g[0]&&ADDF===f?' selected':'')+'>+ Add '+(g[0]==='ew'?'e-wallet':g[0]==='bank'?'bank':'money transfer')+'...</option>':'')+'</optgroup>'});
+ h+='</select>';
+ if(ADDG&&ADDF===f){var g=AG.filter(function(a){return a[0]===ADDG})[0];
+  h+='<div class="addacct"><input id="newacct" placeholder="Name of the '+(ADDG==='ew'?'e-wallet':ADDG==='bank'?'bank':'money transfer service')+'" onkeydown="if(event.key===\'Enter\'){event.preventDefault();addAcct()}"><button type="button" class="btn p" onclick="addAcct()">Add to '+esc(g[1])+'</button><button type="button" class="btn" onclick="ADDG=\'\';reSheet()">Cancel</button></div>'}
+ return h;
+}
+function addAcct(){var e=$('#newacct'),n=(e&&e.value||'').trim().replace(/\s+/g,' ');if(!n){toast('Type a name first');return}
+ var ex=null;AG.forEach(function(g){acctsOf(g[0]).forEach(function(x){if(x.toLowerCase()===n.toLowerCase())ex=x})});
+ if(ex){D[ADDF]=ex;ADDG='';reSheet();toast(ex+' is already on the list');return}
+ S.cfg=S.cfg||{};S.cfg.accts=S.cfg.accts||{};(S.cfg.accts[ADDG]=S.cfg.accts[ADDG]||[]).push(n);
+ var g=AG.filter(function(a){return a[0]===ADDG})[0][1];D[ADDF]=n;ADDG='';save();reSheet();toast(n+' added to '+g)}
+function reSheet(){var sc=$('#panel').scrollTop;if(kind==='l')ledSheet();else if(kind==='e')expSheet();$('#panel').scrollTop=sc;if(ADDG){var e=$('#newacct');if(e)e.focus()}}
 var INC=['Client payment','Deposit','Other income','Opening balance'];
 var OUTP=['Owner pay','Tithe','Offering','Savings','Loan payment','Personal'];
 var LF='',LA='',LQ='';
@@ -1409,7 +1434,9 @@ function ledTab(){
  function dlt(a,b){if(!pf||!b)return '';var d=Math.round((a-b)/b*100);return '<small class="dl">'+(d>=0?'▲ ':'▼ ')+Math.abs(d)+'% vs '+esc(M.length===4?prevPer(M):mlabel(prevPer(M)))+'</small>'}
  h+='<div class="led-ov"><div><small><i class="sw in"></i>Money in</small><b class="num">'+fmt(f.i)+'</b>'+dlt(f.i,pf&&pf.i)+'</div><div><small><i class="sw out"></i>Money out</small><b class="num">'+fmt(f.o)+'</b>'+dlt(f.o,pf&&pf.o)+'</div><div><small>Net</small><b class="num '+(f.n<0?'bad':'good')+'">'+(f.n>0?'+':'')+fmt(f.n)+'</b></div></div>';
  var b=balances(),ks=Object.keys(b).filter(function(k){return Math.abs(b[k])>0.004}).sort(function(x,y){return b[y]-b[x]}),tot=sum(ks,function(k){return b[k]});
- h+='<h3>Balances now</h3><table class="tbl num led-acct">'+(ks.length?ks.map(function(k){return '<tr onclick="LA=(LA===\''+k+'\'?\'\':\''+k+'\');render()" class="'+(LA===k?'on':'')+'"><td>'+esc(k)+'</td><td class="'+(b[k]<0?'bad':'')+'">'+fmt(b[k])+'</td></tr>'}).join('')+'<tr class="tot"><td>Total</td><td class="'+(tot<0?'bad':'')+'">'+fmt(tot)+'</td></tr>':'<tr><td>No entries yet</td><td></td></tr>')+'</table>';
+ var grp=AG.map(function(g){return [g[1],ks.filter(function(k){var x=acctGrp(k);return x&&x[0]===g[0]})]}).concat([['Other',ks.filter(function(k){return !acctGrp(k)})]]).filter(function(g){return g[1].length});
+ function arow(k){return '<tr onclick="LA=(LA===\''+esc(k).replace(/'/g,"\\'")+'\'?\'\':\''+esc(k).replace(/'/g,"\\'")+'\');render()" class="sub'+(LA===k?' on':'')+'"><td>'+esc(k)+'</td><td class="'+(b[k]<0?'bad':'')+'">'+fmt(b[k])+'</td></tr>'}
+ h+='<h3>Balances now</h3><table class="tbl num led-acct">'+(ks.length?grp.map(function(g){var st=sum(g[1],function(k){return b[k]});return '<tr class="gh"><td>'+esc(g[0])+'</td><td class="'+(st<0?'bad':'')+'">'+fmt(st)+'</td></tr>'+g[1].map(arow).join('')}).join('')+'<tr class="tot"><td>Total</td><td class="'+(tot<0?'bad':'')+'">'+fmt(tot)+'</td></tr>':'<tr><td>No entries yet</td><td></td></tr>')+'</table>';
  h+=insights(rows,per,f,pf);
  // list
  var fl='<div class="fchips">'+[['','All'],['in','Money in'],['out','Money out'],['tr','Transfers']].map(function(x){return '<button type="button" class="'+(LF===x[0]?'on':'')+'" onclick="LF=\''+x[0]+'\';render()">'+x[1]+'</button>'}).join('')+'</div>';
@@ -1424,7 +1451,7 @@ function ledTab(){
 function ledRow(r){
  var p=projOf(r.pid),amt=r.ty==='in'?'+'+fmt(r.amt):r.ty==='out'?'−'+fmt(r.amt):fmt(r.amt);
  var what=r.desc||(p?pName(p):r.cat);
- var sub=[dlabel(r.date),r.ty==='tr'?esc(r.acct)+' → '+esc(r.to):esc(r.cat)+' · '+esc(r.acct)].concat(p&&r.desc?[esc(pName(p))]:[]).join(' · ');
+ var sub=[dlabel(r.date),r.ty==='tr'?esc(acctLabel(r.acct))+' → '+esc(acctLabel(r.to)):esc(r.cat)+' · '+esc(acctLabel(r.acct))].concat(p&&r.desc?[esc(pName(p))]:[]).join(' · ');
  return '<div class="led-row '+r.ty+'" onclick="editLed(\''+r.src+'\',\''+r.id+'\')"><i class="sw '+r.ty+'"></i><div class="w"><div class="t">'+esc(what)+'</div><div class="s">'+(r.ty!=='tr'?bizTag({f:r.biz==='fr',biz:r.biz==='cl'?'CineLikha Films':'EC Cine'}):'')+sub+(r.biz_exp?' · business expense':'')+'</div></div><div class="a"><b class="num">'+amt+'</b><small class="num">Bal '+fmt(r.run)+'</small></div></div>';
 }
 
@@ -1474,19 +1501,18 @@ function insights(rows,per,f,pf){
 function ledCsv(){
  var rows=ledRows().filter(function(r){return inPer(r,M)});
  var q=function(v){v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
- var out=[['Date','Type','Category','Account','To account','Business','Project','Description','Amount']].concat(rows.map(function(r){var p=projOf(r.pid);return [r.date,{in:'Money in',out:'Money out',tr:'Transfer'}[r.ty],r.cat,r.acct,r.to,{ec:'EC Cine',cl:'CineLikha Films',fr:'Freelance'}[r.biz],pName(p),r.desc,(r.ty==='out'?-r.amt:r.amt).toFixed(2)]})).map(function(a){return a.map(q).join(',')}).join('\n');
+ var out=[['Date','Type','Category','Account type','Account','To account','Business','Project','Description','Amount']].concat(rows.map(function(r){var p=projOf(r.pid);return [r.date,{in:'Money in',out:'Money out',tr:'Transfer'}[r.ty],r.cat,(acctGrp(r.acct)||['',r.acct==='Not set'?'':'Other'])[1],r.acct,r.to,{ec:'EC Cine',cl:'CineLikha Films',fr:'Freelance'}[r.biz],pName(p),r.desc,(r.ty==='out'?-r.amt:r.amt).toFixed(2)]})).map(function(a){return a.map(q).join(',')}).join('\n');
  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+out],{type:'text/csv'}));a.download='ec-ledger-'+(M||'all')+'.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);toast('Ledger exported');
 }
 
 /* ---- entry form ---- */
 var LO=null;
-function newLed(){D={id:uid(),date:today(),ty:'in',amt:0,cat:'Client payment',acct:'Cash',to:'GCash',biz:'ec',pid:'',desc:''};LO=null;isNew=true;kind='l';ledSheet()}
+function newLed(){D={id:uid(),date:today(),ty:'in',amt:0,cat:'Client payment',acct:'Cash',to:'BPI',biz:'ec',pid:'',desc:''};LO=null;isNew=true;kind='l';ledSheet()}
 function editLed(src,id){
  var r=(src==='e'?S.expenses:ledL()).filter(function(x){return x.id===id})[0];if(!r)return;
  D=JSON.parse(JSON.stringify(r));if(src==='e'){D.ty='out';D.acct=D.acct||'Not set'}D.src=src;LO=JSON.parse(JSON.stringify(D));isNew=false;kind='l';ledSheet()}
 function ledSheet(){
  var ty=D.ty,cats=ty==='in'?INC:CATS.concat(OUTP);if(ty!=='tr'&&cats.indexOf(D.cat)<0)D.cat=cats[0];
- var acs=ACCTS.concat(D.acct&&ACCTS.indexOf(D.acct)<0?[D.acct]:[]);
  function sel(v,list,on){return '<select onchange="'+on+'">'+list.map(function(a){return '<option'+(v===a?' selected':'')+'>'+esc(a)+'</option>'}).join('')+'</select>'}
  var catSel=ty==='in'?sel(D.cat,INC,'D.cat=this.value;ledSheet()'):'<select onchange="D.cat=this.value;ledSheet()"><optgroup label="Business expense (paid from capital)">'+CATS.map(function(c){return '<option'+(D.cat===c?' selected':'')+'>'+c+'</option>'}).join('')+'</optgroup><optgroup label="Not a business expense">'+OUTP.map(function(c){return '<option'+(D.cat===c?' selected':'')+'>'+c+'</option>'}).join('')+'</optgroup></select>';
  var showProj=ty!=='tr'&&D.cat!=='Opening balance';
@@ -1500,8 +1526,8 @@ function ledSheet(){
  '<div class="seg">'+[['in','Money in'],['out','Money out'],['tr','Transfer']].map(function(x){return '<button type="button" class="'+(ty===x[0]?'on':'')+'" onclick="D.ty=\''+x[0]+'\';ledSheet()">'+x[1]+'</button>'}).join('')+'</div>'+
  '<label>Amount (₱)<input id="lamt" type="number" inputmode="decimal" value="'+(D.amt||'')+'" oninput="D.amt=+this.value"></label>'+
  '<label>Date<input type="date" value="'+esc(D.date)+'" oninput="D.date=this.value" onchange="D.date=this.value"></label>'+
- (ty==='tr'?'<div class="row2"><label>From'+sel(D.acct,acs,'D.acct=this.value')+'</label><label>To'+sel(D.to||'Bank',ACCTS,'D.to=this.value')+'</label></div>':
-  '<label>Category'+catSel+'</label><label>Account'+sel(D.acct,acs,'D.acct=this.value')+'</label>'+
+ (ty==='tr'?'<label>From'+acctSel('acct')+'</label><label>To'+acctSel('to')+'</label>':
+  '<label>Category'+catSel+'</label><label>Account'+acctSel('acct')+'</label>'+
   (showProj?'<label>Project (optional)'+projSel+'</label>':'')+
   (!p?'<label>Business<select onchange="D.biz=this.value"><option value="ec"'+(D.biz!=='cl'&&D.biz!=='fr'?' selected':'')+'>EC Cine</option><option value="cl"'+(D.biz==='cl'?' selected':'')+'>CineLikha Films</option><option value="fr"'+(D.biz==='fr'?' selected':'')+'>Freelance</option></select></label>':''))+
  '<label>Note<input value="'+esc(D.desc)+'" placeholder="e.g. Balance from client, gas for shoot" oninput="D.desc=this.value"></label>'+
