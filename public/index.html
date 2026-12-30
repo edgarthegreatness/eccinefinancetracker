@@ -414,12 +414,15 @@ header h1{font-family:"Josefin Sans","Century Gothic",sans-serif;padding-top:.08
 .led-bal b{display:block;font:700 34px/1.1 "Josefin Sans",sans-serif;padding-top:.12em}
 .led-io{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 0 12px;font-size:14px;color:var(--muted)}
 .led-io b{color:var(--text)}
-.led-card .btn{margin:0}
+.led-card .btn{margin:0}.led-card .led-bal{cursor:pointer}.led-card{cursor:default}
+.tab-lede{color:var(--muted);font-size:14px;margin:-4px 0 16px;line-height:1.5}.tab-lede a{color:var(--text)}
+.cf-bal{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);margin-bottom:6px;cursor:pointer;font-size:14px;color:var(--muted)}.cf-bal b{color:var(--text);font-size:17px}
 .led-ov{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:6px}
 .led-ov>div{padding:12px 8px 12px 0;min-width:0}
 .led-ov>div+div{padding-left:10px;border-left:1px solid var(--line)}
 .led-ov small{display:block;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
-.led-ov b{display:block;font:700 19px/1.2 "Josefin Sans",sans-serif;padding-top:.15em;overflow-wrap:anywhere}
+.led-ov b{display:block;font:700 19px/1.2 "Josefin Sans",sans-serif;padding-top:.15em;white-space:nowrap}
+@media(max-width:599px){.led-ov{grid-template-columns:1fr 1fr}.led-ov>div:nth-child(3){grid-column:1/-1;border-left:0;padding-left:0;border-top:1px solid var(--line)}}
 .led-ov .dl{text-transform:none;letter-spacing:0;font-size:11px;margin-top:2px}
 @media(min-width:600px){.led-ov b{font-size:26px}}
 .led-acct tr{cursor:pointer}.led-acct tr.on td{background:rgba(245,229,171,.08)}
@@ -570,6 +573,7 @@ nav button.shut{display:none}
 <button data-t="home" onclick="go('home')">Overview</button>
 <button data-t="cal" onclick="go('cal')">Calendar</button>
 <button data-t="led" onclick="go('led')">Ledger</button>
+<button data-t="cf" onclick="go('cf')">Cash Flow</button>
 <button data-t="work" onclick="go('work')">Work</button>
 <button data-t="free" onclick="go('free')">Freelance</button>
 <button data-t="pend" onclick="go('pend')">Pending Dates</button>
@@ -620,10 +624,10 @@ function render(){
  document.querySelector('nav button[data-t="pend"]').textContent=pc?'Pending Dates ('+pc+')':'Pending Dates';
  var mb=document.getElementById('menu');if(mb){if(bn+pc)mb.setAttribute('data-n',bn+pc);else mb.removeAttribute('data-n')}
  $('#fab').style.display=(tab==='home'||tab==='cal'||tab==='give'||tab==='pend'||(tab==='work'&&W==='tasks'))?'none':'block';
- $('#fab').textContent=tab==='led'?'+ New entry':(tab==='work'&&W==='proj')?'+ New project':tab==='free'?'+ New freelance':'+ New expense';
+ $('#fab').textContent=(tab==='led'||tab==='cf')?'+ New entry':(tab==='work'&&W==='proj')?'+ New project':tab==='free'?'+ New freelance':'+ New expense';
  var tn=document.querySelector('nav button[data-t="'+tab+'"]'),tl=$('#tabname');if(tn&&tl)tl.textContent=tn.textContent;
  var mn=$('#main');mn.classList.toggle('anim',ANIM);
- mn.innerHTML=tab==='home'?home():tab==='cal'?calTab():tab==='led'?ledTab():tab==='give'?giveTab():tab==='pend'?pendTab():tab==='free'?frSum()+projList(true):workTab();
+ mn.innerHTML=tab==='home'?home():tab==='cal'?calTab():tab==='led'?ledTab():tab==='cf'?cfTab():tab==='give'?giveTab():tab==='pend'?pendTab():tab==='free'?frSum()+projList(true):workTab();
  if(ANIM){countUp();ANIM=false}
  requestAnimationFrame(function(){document.querySelectorAll('.bar i[data-w],.hb i[data-w]').forEach(function(b){b.style.width=b.dataset.w+'%'});document.querySelectorAll('.chart i[data-h],.led-chart i[data-h]').forEach(function(b){b.style.height=b.dataset.h+'%'})});
  if(Q)filterQ(Q);
@@ -1064,7 +1068,7 @@ function expList(){
 
 function openSheet(h){armed='';$('#panel').innerHTML=h;$('#panel').scrollTop=0;$('#sheet').classList.add('open');document.body.style.overflow='hidden'}
 function closeSheet(){ADDG='';$('#sheet').classList.remove('open');document.body.style.overflow='';D=null}
-function add(){tab==='led'?newLed():tab==='free'?newProj(true):(tab==='work'&&W==='proj')?newProj(false):newExp()}
+function add(){(tab==='led'||tab==='cf')?newLed():tab==='free'?newProj(true):(tab==='work'&&W==='proj')?newProj(false):newExp()}
 
 function newProj(f){D={f:!!f,id:uid(),client:'',title:'',date:today(),quote:0,received:0,status:'Quoted',depst:'Pending',tithe:false,items:[{name:'',cost:0}]};isNew=true;kind='p';projSheet()}
 function editProj(id){D=JSON.parse(JSON.stringify(S.projects.filter(function(p){return p.id===id})[0]));isNew=false;kind='p';projSheet()}
@@ -1422,22 +1426,18 @@ function addAllPast(){var L=unlogged();L.forEach(function(x){addPast(x.p.id)});t
 function ledHome(){
  var b=balances(),tot=sum(Object.keys(b),function(k){return b[k]}),cm=ymd(new Date()).slice(0,7),f=flow(ledRows().filter(function(r){return inPer(r,cm)}));
  if(!ledRows().length&&!unlogged().length)return '';
- return '<h3>Ledger</h3><div class="led-card" onclick="go(\'led\')"><div class="led-bal"><small>Money on hand</small><b class="num'+(tot<0?' bad':'')+'">'+fmt(tot)+'</b></div><div class="led-io"><span><i class="sw in"></i>In this month <b class="num">'+fmt(f.i)+'</b></span><span><i class="sw out"></i>Out this month <b class="num">'+fmt(f.o)+'</b></span></div><button type="button" class="btn">Open ledger</button></div>';
+ return '<h3>Ledger</h3><div class="led-card"><div class="led-bal" onclick="go(\'led\')"><small>Money on hand</small><b class="num'+(tot<0?' bad':'')+'">'+fmt(tot)+'</b></div><div class="led-io"><span><i class="sw in"></i>In this month <b class="num">'+fmt(f.i)+'</b></span><span><i class="sw out"></i>Out this month <b class="num">'+fmt(f.o)+'</b></span></div><div class="row2"><button type="button" class="btn" onclick="go(\'led\')">Ledger</button><button type="button" class="btn" onclick="go(\'cf\')">Cash Flow</button></div></div>';
 }
 
 function ledTab(){
  var rows=ledRows(),per=rows.filter(function(r){return inPer(r,M)}),f=flow(per),pf=M?flow(rows.filter(function(r){return inPer(r,prevPer(M))})):null;
- var h=ctrl2()+'<h3>Ledger</h3>';
+ var h=ctrl2()+'<h3>Ledger</h3><p class="tab-lede">Every entry with its account and running balance. For money in and out over time and insights, see <a href="#" onclick="go(\'cf\');return false">Cash Flow</a>.</p>';
  var U=unlogged();
  if(U.length)h+='<div class="clashbox"><b>'+U.length+' project payment'+(U.length===1?' is':'s are')+' not in the ledger yet</b><p>These amounts are marked received on the project. Add them so your balance is complete.</p>'+U.map(function(x){return '<div class="badrow"><div><div class="t">'+esc(pName(x.p))+'</div><div class="s">'+fmt(x.amt)+' received'+(x.p.depdate?' · deposit '+esc(dlabel(x.p.depdate)):'')+'</div></div><button type="button" class="btn" onclick="addPast(\''+x.p.id+'\')">Add</button></div>'}).join('')+(U.length>1?'<button type="button" class="btn p" onclick="addAllPast()">Add all '+U.length+'</button>':'')+'</div>';
- // overview
- function dlt(a,b){if(!pf||!b)return '';var d=Math.round((a-b)/b*100);return '<small class="dl">'+(d>=0?'▲ ':'▼ ')+Math.abs(d)+'% vs '+esc(M.length===4?prevPer(M):mlabel(prevPer(M)))+'</small>'}
- h+='<div class="led-ov"><div><small><i class="sw in"></i>Money in</small><b class="num">'+fmt(f.i)+'</b>'+dlt(f.i,pf&&pf.i)+'</div><div><small><i class="sw out"></i>Money out</small><b class="num">'+fmt(f.o)+'</b>'+dlt(f.o,pf&&pf.o)+'</div><div><small>Net</small><b class="num '+(f.n<0?'bad':'good')+'">'+(f.n>0?'+':'')+fmt(f.n)+'</b></div></div>';
  var b=balances(),ks=Object.keys(b).filter(function(k){return Math.abs(b[k])>0.004}).sort(function(x,y){return b[y]-b[x]}),tot=sum(ks,function(k){return b[k]});
  var grp=AG.map(function(g){return [g[1],ks.filter(function(k){var x=acctGrp(k);return x&&x[0]===g[0]})]}).concat([['Other',ks.filter(function(k){return !acctGrp(k)})]]).filter(function(g){return g[1].length});
  function arow(k){return '<tr onclick="LA=(LA===\''+esc(k).replace(/'/g,"\\'")+'\'?\'\':\''+esc(k).replace(/'/g,"\\'")+'\');render()" class="sub'+(LA===k?' on':'')+'"><td>'+esc(k)+'</td><td class="'+(b[k]<0?'bad':'')+'">'+fmt(b[k])+'</td></tr>'}
  h+='<h3>Balances now</h3><table class="tbl num led-acct">'+(ks.length?grp.map(function(g){var st=sum(g[1],function(k){return b[k]});return '<tr class="gh"><td>'+esc(g[0])+'</td><td class="'+(st<0?'bad':'')+'">'+fmt(st)+'</td></tr>'+g[1].map(arow).join('')}).join('')+'<tr class="tot"><td>Total</td><td class="'+(tot<0?'bad':'')+'">'+fmt(tot)+'</td></tr>':'<tr><td>No entries yet</td><td></td></tr>')+'</table>';
- h+=insights(rows,per,f,pf);
  // list
  var fl='<div class="fchips">'+[['','All'],['in','Money in'],['out','Money out'],['tr','Transfers']].map(function(x){return '<button type="button" class="'+(LF===x[0]?'on':'')+'" onclick="LF=\''+x[0]+'\';render()">'+x[1]+'</button>'}).join('')+'</div>';
  var run={},shown=[];var runAll=0;
@@ -1448,6 +1448,17 @@ function ledTab(){
  shown.slice().reverse().forEach(function(r){var mk=r.date.slice(0,7);if(mk!==lastM){h+='<div class="led-m">'+esc(mk?mlabel(mk):'No date')+'</div>';lastM=mk}h+=ledRow(r)});
  return h;
 }
+function cfTab(){
+ var rows=ledRows(),per=rows.filter(function(r){return inPer(r,M)}),f=flow(per),pf=M?flow(rows.filter(function(r){return inPer(r,prevPer(M))})):null;
+ var h=ctrl2()+'<h3>Cash Flow</h3><p class="tab-lede">Money in and out for '+esc(M?plabel():'all time')+', from your <a href="#" onclick="go(\'led\');return false">Ledger</a> entries. Transfers between your own accounts are not counted.</p>';
+ if(!rows.length)return h+'<div class="empty">No ledger entries yet.<br>Tap <b>+ New entry</b> to log money in or out.</div>';
+ // overview
+ function dlt(a,b){if(!pf||!b)return '';var d=Math.round((a-b)/b*100);return '<small class="dl">'+(d>=0?'▲ ':'▼ ')+Math.abs(d)+'% vs '+esc(M.length===4?prevPer(M):mlabel(prevPer(M)))+'</small>'}
+ h+='<div class="led-ov"><div><small><i class="sw in"></i>Money in</small><b class="num">'+fmt(f.i)+'</b>'+dlt(f.i,pf&&pf.i)+'</div><div><small><i class="sw out"></i>Money out</small><b class="num">'+fmt(f.o)+'</b>'+dlt(f.o,pf&&pf.o)+'</div><div><small>Net</small><b class="num '+(f.n<0?'bad':'good')+'">'+(f.n>0?'+':'')+fmt(f.n)+'</b></div></div>';
+ var bl=balances(),tot=sum(Object.keys(bl),function(k){return bl[k]});
+ h+='<div class="cf-bal" onclick="go(\'led\')"><span>Money on hand now, all accounts</span><b class="num'+(tot<0?' bad':'')+'">'+fmt(tot)+'</b></div>';
+ return h+insights(rows,per,f,pf);
+}
 function ledRow(r){
  var p=projOf(r.pid),amt=r.ty==='in'?'+'+fmt(r.amt):r.ty==='out'?'−'+fmt(r.amt):fmt(r.amt);
  var what=r.desc||(p?pName(p):r.cat);
@@ -1456,13 +1467,13 @@ function ledRow(r){
 }
 
 function insights(rows,per,f,pf){
- var h='<h3>Insights</h3>',L=[];
+ var h='',L=[];
  // 6-month in/out chart
  var ms=monthsBack(6),dat=ms.map(function(m){return flow(rows.filter(function(r){return inPer(r,m)}))});
  var mx=Math.max.apply(null,dat.map(function(d){return Math.max(d.i,d.o)}).concat([1]));
  var any=dat.some(function(d){return d.i||d.o});
  if(any){
-  h+='<div class="led-chart-k"><span><i class="sw in"></i>Money in</span><span><i class="sw out"></i>Money out</span></div><div class="led-chart" role="img" aria-label="Money in and out for the last six months">'+ms.map(function(m,i){var d=dat[i];
+  h+='<h3>Last 6 months</h3><div class="led-chart-k"><span><i class="sw in"></i>Money in</span><span><i class="sw out"></i>Money out</span></div><div class="led-chart" role="img" aria-label="Money in and out for the last six months">'+ms.map(function(m,i){var d=dat[i];
    return '<button type="button" class="lc'+(M===m?' cur':'')+'" onclick="M=\''+m+'\';render()" title="'+esc(mlabel(m)+': in '+fmt(d.i)+', out '+fmt(d.o)+', net '+fmt(d.n))+'"><span class="tip num">In '+fmt(d.i).replace(/\.00$/,'')+'<br>Out '+fmt(d.o).replace(/\.00$/,'')+'</span><span class="bars"><i class="in" data-h="'+Math.round(d.i/mx*100)+'" style="height:0"></i><i class="out" data-h="'+Math.round(d.o/mx*100)+'" style="height:0"></i></span><span class="ml">'+new Date(+m.slice(0,4),+m.slice(5)-1,1).toLocaleString('en-PH',{month:'short'})+'</span></button>'}).join('')+'</div>';
   h+=det('ledt','Show as a table','<table class="tbl num"><tr style="color:var(--muted)"><td>Month</td><td>In</td><td>Out</td><td>Net</td></tr>'+ms.map(function(m,i){var d=dat[i];return '<tr><td>'+esc(mlabel(m))+'</td><td>'+fmt(d.i)+'</td><td>'+fmt(d.o)+'</td><td class="'+(d.n<0?'bad':'')+'">'+fmt(d.n)+'</td></tr>'}).join('')+'</table>');
  }
@@ -1489,7 +1500,7 @@ function insights(rows,per,f,pf){
  if(bt){var top=['ec','cl','fr'].sort(function(a,b){return bz[b]-bz[a]})[0];L.push(['',{ec:'EC Cine',cl:'CineLikha Films',fr:'Freelance'}[top]+' brought in the most: '+Math.round(bz[top]/bt*100)+'% of income.'])}
  var ns=rows.filter(function(r){return r.acct==='Not set'&&inPer(r,M)}).length;
  if(ns)L.push(['warn',ns+' entr'+(ns===1?'y has':'ies have')+' no account. Set one so balances per account are right.']);
- h+=L.length?'<div class="ins">'+L.map(function(x){return '<div class="in-i '+x[0]+'">'+esc(x[1])+'</div>'}).join('')+'</div>':'<p style="color:var(--muted);font-size:14px">Insights appear once you log some entries.</p>';
+ h+='<h3>Insights</h3>'+(L.length?'<div class="ins">'+L.map(function(x){return '<div class="in-i '+x[0]+'">'+esc(x[1])+'</div>'}).join('')+'</div>':'<p style="color:var(--muted);font-size:14px">Insights appear once you log some entries.</p>');
  // breakdowns
  function bars(title,obj,cls){var ks=Object.keys(obj).filter(function(k){return obj[k]>0}).sort(function(a,b){return obj[b]-obj[a]});if(!ks.length)return '';var m=obj[ks[0]],t=sum(ks,function(k){return obj[k]});
   return '<h3>'+title+'</h3><div class="hb">'+ks.map(function(k){return '<div class="hb-r" title="'+esc(k+': '+fmt(obj[k]))+'"><span class="l">'+esc(k)+'</span><span class="tr"><i class="'+cls+'" data-w="'+Math.max(2,Math.round(obj[k]/m*100))+'" style="width:0"></i></span><b class="num">'+fmt(obj[k])+'<small> '+Math.round(obj[k]/t*100)+'%</small></b></div>'}).join('')+'</div>'}
