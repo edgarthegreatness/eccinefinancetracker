@@ -25,6 +25,7 @@ export function mergeStates(a, b) {
     projects: mergeList(a.projects, b.projects),
     expenses: mergeList(a.expenses, b.expenses),
     ledger: mergeList(a.ledger, b.ledger),
+    contacts: mergeList(a.contacts, b.contacts),
     tomb,
     cfg: useB ? b.cfg || {} : a.cfg || {},
     cfgU: Math.max(a.cfgU || 0, b.cfgU || 0),
